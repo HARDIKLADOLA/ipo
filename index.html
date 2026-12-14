@@ -134,13 +134,26 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,su
 [data-theme=dark] .compact-price-change.positive{color:#69dca1}[data-theme=dark] .compact-price-change.negative{color:#ff858f}
 @media(max-width:520px){.compact-completed-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.compact-completed-stats .compact-stat>strong{font-size:11px}}
 
+
+/* Accessible compact navigation on small screens */
+.mobile-menu-toggle{display:none;width:36px;height:36px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-size:17px;cursor:pointer}
+.mobile-menu{display:none}
+@media(max-width:520px){
+ .head-right{position:relative}
+ .head-right>a{display:none}
+ .mobile-menu-toggle{display:inline-grid;place-items:center}
+ .mobile-menu.open{position:absolute;z-index:30;top:calc(100% + 10px);right:0;display:grid;gap:3px;min-width:180px;padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--surface-strong);box-shadow:0 16px 44px rgba(0,0,0,.18);backdrop-filter:blur(24px)}
+ .mobile-menu a{display:block!important;padding:11px 12px;border-radius:10px;color:var(--ink);font-size:13px;text-decoration:none}
+ .mobile-menu a:active{background:var(--surface2)}
+}
+
 </style>
 </head>
 <body>
 <div class="shell">
 <header>
 <a class="brand" href="#"><span class="mark">↗</span><span><b>IPO</b> Radar</span></a>
-<div class="head-right"><a href="#ipos">IPOs</a><a href="#allotment">Allotment</a><a href="#about">About</a><button class="theme" id="theme" aria-label="Toggle dark mode" aria-pressed="false">◐</button></div>
+<div class="head-right"><a href="#ipos">IPOs</a><a href="#allotment">Allotment</a><a href="#about">About</a><button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-menu">☰</button><button class="theme" id="theme" aria-label="Toggle dark mode" aria-pressed="false">◐</button><nav class="mobile-menu" id="mobile-menu" aria-label="Mobile navigation"><a href="#ipos">IPOs</a><a href="#allotment">Check allotment</a><a href="#about">Understand GMP</a></nav></div>
 </header>
 <main>
 <section id="ipos">
@@ -167,6 +180,9 @@ function getSavedTheme(){try{return localStorage.getItem("ipo-theme")==="dark"?"
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem("ipo-theme",t)}catch(_){}const meta=document.querySelector("meta[name=theme-color]");if(meta)meta.content=t==="dark"?"#0b0e14":"#f3f5f9";const toggle=document.querySelector("#theme");if(toggle)toggle.setAttribute("aria-pressed",String(t==="dark"))}
 setTheme(getSavedTheme());
 $("#theme").addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));
+const mobileMenuButton=$("#mobile-menu-toggle"),mobileMenu=$("#mobile-menu");
+mobileMenuButton.addEventListener("click",()=>{const open=mobileMenu.classList.toggle("open");mobileMenuButton.setAttribute("aria-expanded",String(open));mobileMenuButton.setAttribute("aria-label",open?"Close navigation":"Open navigation")});
+mobileMenu.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{mobileMenu.classList.remove("open");mobileMenuButton.setAttribute("aria-expanded","false");mobileMenuButton.setAttribute("aria-label","Open navigation")}));
 function safeExternalUrl(raw){try{const u=new URL(String(raw||""));return u.protocol==="https:"?u.href:""}catch(_){return ""}}
 function prettyStage(raw){const s=String(raw||"").trim().toLowerCase().replace(/[-_]+/g," ");if(!s||s==="live")return "";if(s==="pre rhp")return "Pre-RHP";return s.replace(/\b\w/g,c=>c.toUpperCase())}
 function field(label,v){return '<div class="detail-item"><small>'+esc(label)+'</small><b>'+esc(value(v))+'</b></div>'}
@@ -275,8 +291,8 @@ loadIpoFeed().then(data=>{
  }else if(dataUpdatedAt.getTime()>Date.now()+5*60*1000){
   warning.innerHTML="<strong>Invalid update time.</strong> The data timestamp is unexpectedly in the future.";
   warning.classList.add("visible");
- }else if(Date.now()-dataUpdatedAt.getTime()>12*60*60*1000){
-  warning.innerHTML="<strong>Data may be out of date.</strong> The last successful refresh was more than 12 hours ago.";
+ }else if(Date.now()-dataUpdatedAt.getTime()>3*60*60*1000){
+  warning.innerHTML="<strong>Data may be out of date.</strong> The last successful refresh was more than 3 hours ago. Check the source before relying on these details.";
   warning.classList.add("visible");
  }else{warning.classList.remove("visible");warning.textContent="";}
  render();
