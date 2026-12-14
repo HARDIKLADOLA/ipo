@@ -320,4 +320,4 @@ document.addEventListener("click",async event=>{
 
 loadRegistrarDirectory().catch(error=>{window.dispatchEvent(new CustomEvent("ipo-registrars-updated",{detail:{issues:[],sources:{},loaded:false,error:error.message}}));});
 supabase.auth.onAuthStateChange((_event,next)=>{queueMicrotask(()=>sync(next));});
-const {data:initial}=await supabase.auth.getSession();await sync(initial.session);
+const {data:initial}=await supabase.auth.getSession();await sync(initial.session);window.dispatchEvent(new CustomEvent("ipo-account-ready"));
