@@ -246,7 +246,7 @@ html{scroll-behavior:smooth;scroll-padding-top:22px}
 
 
 .allotment-checker{margin-top:15px;padding:16px;border:1px solid var(--line);border-radius:15px;background:color-mix(in srgb,var(--surface2) 62%,transparent)}
-.allotment-fields{display:grid;grid-template-columns:1fr 1.4fr;gap:11px;margin:12px 0}
+.allotment-fields{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:12px 0}
 .allotment-fields label{display:grid;gap:6px;color:var(--muted);font-size:11px;font-weight:650}
 .allotment-fields select{width:100%;min-width:0;height:42px;padding:0 11px;border:1px solid var(--line);border-radius:11px;background:var(--surface-strong);color:var(--ink);font:inherit;font-size:12px}
 .allotment-action{min-height:40px;padding:0 16px;border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));border-radius:11px;background:var(--accent-soft);color:var(--ink);font-size:12px;font-weight:750}
@@ -312,14 +312,15 @@ html{scroll-behavior:smooth;scroll-padding-top:22px}
 <div class="data-warning" id="data-warning" role="status"></div><div class="loading-state" id="loading-state" role="status"><span class="loading-dot"></span>Loading IPO information…</div><div class="list" id="ipo-list" aria-live="polite"></div><div class="empty" id="empty"><strong>No IPOs found</strong><span>Try a different search or filter.</span></div>
 </section>
 <section class="tools">
-<div class="tool" id="allotment"><h3>Check allotment</h3><p>Choose an IPO handled by KFintech, then continue to its official status page.</p>
+<div class="tool" id="allotment"><h3>Check allotment</h3><p>Check your saved PAN against the live KFintech allotment record.</p>
 <div class="allotment-checker">
  <div class="allotment-fields">
+   <label for="allotment-pan">Saved PAN<select id="allotment-pan" disabled><option value="">Sign in to load saved PANs</option></select></label>
    <label for="allotment-ipo">KFintech IPO<select id="allotment-ipo" disabled><option value="">Sign in to load IPOs</option></select></label>
  </div>
- <button class="allotment-action" id="allotment-check" type="button" disabled>Continue to KFintech</button>
+ <button class="allotment-action" id="allotment-check" type="button" disabled>Check allotment</button>
  <div class="allotment-result" id="allotment-result" role="status" aria-live="polite" hidden></div>
- <p class="allotment-note">KFintech requires a CAPTCHA on its official page. IPO Radar will not bypass it or send your saved PAN behind the scenes. Complete the check on KFintech; your PAN remains in your vault.</p>
+ <p class="allotment-note">When you click Check allotment, the selected saved PAN is decrypted securely on our server and sent to KFintech for this one lookup. It is never shown in the browser or stored in the URL. No CAPTCHA is bypassed.</p>
 </div>
 <div class="tool-links"><a href="https://ipostatus.kfintech.com/" target="_blank" rel="noopener">Open official KFintech portal ↗</a><a href="https://in.mpms.mufg.com/Initial_Offer/public-issues.html" target="_blank" rel="noopener">MUFG Intime ↗</a><a href="https://www.bigshareonline.com/ipo_Allotment.html" target="_blank" rel="noopener">Bigshare ↗</a><a href="https://www.bseindia.com/investors/appli_check.aspx" target="_blank" rel="noopener">BSE ↗</a></div></div>
 <div class="tool" id="about"><h3>Understand GMP</h3><p>GMP is an unofficial estimate, not a guaranteed listing price. It can change quickly and should not be the only reason to apply.</p></div>
