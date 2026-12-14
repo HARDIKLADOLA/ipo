@@ -98,10 +98,12 @@ def main():
         if required not in html:
             fail(f"index.html is missing required integration: {required}")
 
-    if 'let rows=[],filter="all"' not in html:
-        fail("IPO dashboard must show All IPOs by default so completed issues remain discoverable")
-    if 'data-filter="all" aria-pressed="true"' not in html:
-        fail("All IPOs must be the initially active status filter")
+    if 'let rows=[],filter="open"' not in html:
+        fail("IPO dashboard must show Open IPOs by default")
+    if 'data-filter="open" aria-pressed="true"' not in html:
+        fail("Open IPOs must be the initially active status filter")
+    if 'class="board-tab active" data-board="all" aria-pressed="true"' not in html:
+        fail("All IPO categories must remain enabled so Mainboard and SME IPOs are included")
     if 'class="ipo-allotment-check"' not in html:
         fail("IPO cards are missing the allotment-check action")
     if r"\n" in html:
