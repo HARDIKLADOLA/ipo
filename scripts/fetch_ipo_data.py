@@ -63,8 +63,8 @@ def validate_records(records):
             value = record.get(field)
             if value in (None, ""):
                 continue
-            if not isinstance(value, str):
-                fail(f"IPO record {index}: {field} must be an ISO date string.")
+            if not isinstance(value, str) or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", value):
+                fail(f"IPO record {index}: {field} must use YYYY-MM-DD format.")
             try:
                 date.fromisoformat(value)
             except ValueError:
