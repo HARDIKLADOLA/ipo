@@ -117,9 +117,25 @@ $("#allotment-check").addEventListener("click",async()=>{
   result.replaceChildren();
   const heading=document.createElement("strong");heading.textContent=statusText;
   const detail=document.createElement("div");detail.textContent=data.message||"Registrar returned a result.";
-  const meta=document.createElement("small");meta.textContent=(data.ipo||selectedIpo)+" · "+(data.registrar||registrar)+" · PAN ending "+(data.pan_last4||"••••")+" · "+new Date(data.checked_at||Date.now()).toLocaleString("en-IN");
+  const meta=document.createElement("small");meta.className="allotment-meta";meta.textContent=(data.ipo||selectedIpo)+" · "+(data.registrar||registrar)+" · PAN ending "+(data.pan_last4||"••••")+" · "+new Date(data.checked_at||Date.now()).toLocaleString("en-IN");
   result.append(heading,detail,meta);
-  if(data.shares_allotted!==null&&data.shares_allotted!==undefined){const shares=document.createElement("div");shares.textContent="Shares allotted: "+data.shares_allotted;result.append(shares);}
+  const details=Array.isArray(data.application_details)?data.application_details:[];
+  for(const application of details){
+   const section=document.createElement("section");section.className="application-detail";
+   const title=document.createElement("h4");title.textContent="Application Details"+(application.category?" - "+application.category:"");section.append(title);
+   const table=document.createElement("table");table.className="application-detail-table";
+   const rows=[
+    ["Sole / 1st Applicant",application.applicant_name],
+    ["Securities applied",application.securities_applied],
+    ["Cut off Price",application.cutoff_price],
+    ["Securities Allotted",application.securities_allotted],
+    ["Amount Adjusted",application.amount_adjusted]
+   ];
+   for(const [label,value] of rows){if(value===null||value===undefined||value==="")continue;const tr=document.createElement("tr");const th=document.createElement("th");th.textContent=label;const td=document.createElement("td");td.textContent=String(value);tr.append(th,td);table.append(tr);}
+   if(table.rows.length)section.append(table);
+   result.append(section);
+  }
+  if(!details.length&&data.shares_allotted!==null&&data.shares_allotted!==undefined){const shares=document.createElement("div");shares.textContent="Shares allotted: "+data.shares_allotted;result.append(shares);}
   result.hidden=false;
  }catch(e){result.dataset.state="error";result.textContent=e.message||"Allotment check failed. Try again later.";result.hidden=false;}
  finally{button.textContent="Check allotment";updateAllotmentButton();}
