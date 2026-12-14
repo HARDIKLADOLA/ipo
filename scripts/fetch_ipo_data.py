@@ -63,7 +63,7 @@ def validate_records(records):
             value = record.get(field)
             if value in (None, ""):
                 continue
-            if not isinstance(value, str) or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", value):
+            if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
                 fail(f"IPO record {index}: {field} must use YYYY-MM-DD format.")
             try:
                 date.fromisoformat(value)
@@ -163,7 +163,7 @@ def main():
         ) as temporary:
             temporary_path = Path(temporary.name)
             json.dump(document, temporary, ensure_ascii=False, indent=2)
-            temporary.write("\\n")
+            temporary.write("\n")
         temporary_path.replace(OUTPUT)
     finally:
         if temporary_path and temporary_path.exists():
