@@ -49,6 +49,17 @@ function renderCards(cards) {
  }
 }
 async function loadCards(){if(!session)return;cardsList.textContent="Loading your private PAN cards…";try{const data=await vault({action:"list"});renderCards(data.cards||[]);if(!encryptionSelfTestPassed){const test=await vault({action:"self-test"});if(test?.self_test!=="passed"||test?.stored!==false)throw new Error("Encryption self-test did not return the expected result.");encryptionSelfTestPassed=true;notice("Security check passed. Encryption keys are working; no PAN was saved.");}}catch(e){cardsList.textContent=cardsList.textContent==="Loading your private PAN cards…"?"":cardsList.textContent;notice("Security check: "+e.message,true);}}
+function normalizeIpoName(value){
+ return String(value||"").toLowerCase()
+  .replace(/\\b(ipo|limited|ltd|public|private|pvt|company|co)\\b/g," ")
+  .replace(/[^a-z0-9]/g,"");
+}
+function findRegistrarIssue(name){
+ const target=normalizeIpoName(name);
+ if(!target)return null;
+ const matches=registrarIssues.filter(x=>normalizeIpoName(x.name)===target);
+ return matches.length===1?matches[0]:null;
+}
 function updateAllotmentButton(){
  const button=$("#allotment-check"),ipo=$("#allotment-ipo"),pan=$("#allotment-pan");
  if(button)button.disabled=!session||!ipo?.value||!pan?.value;
@@ -184,7 +195,7 @@ document.addEventListener("click",async event=>{
  event.preventDefault();event.stopPropagation();
  if(!session){notice("Sign in to check allotment using your saved PAN cards.",true);return;}
  const ipoName=button.dataset.ipoName||"";
- const issue=registrarIssues.find(x=>String(x.name).trim().toLowerCase()===ipoName.trim().toLowerCase());
+ const issue=findRegistrarIssue(ipoName);
  if(!issue){notice("This IPO is not currently available in the live KFintech / MUFG registrar lists.",true);return;}
  const eligible=savedPanCards.filter(card=>card.owner_consent===true);
  if(!eligible.length){notice("No saved PAN card with recorded owner permission is available.",true);return;}
