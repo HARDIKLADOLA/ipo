@@ -11,7 +11,6 @@ const loginForm = $("#account-login-form"), signupForm = $("#account-signup-form
 const cardsList = $("#saved-pan-list");
 const googleButton = $("#google-signin");
 let session = null;
-let savedCards = [];
 let kfintechIssues = [];
 let encryptionSelfTestPassed = false;
 function notice(text, error=false) { status.textContent=text; status.dataset.state=error?"error":"success"; status.hidden=!text; }
@@ -24,15 +23,6 @@ async function vault(body) {
  return data;
 }
 function renderCards(cards) {
- savedCards = cards || [];
- const panSelect = $("#allotment-pan");
- if (panSelect) {
-  panSelect.replaceChildren();
-  const first = document.createElement("option"); first.value = ""; first.textContent = savedCards.length ? "Choose a saved PAN" : "No PAN cards saved"; panSelect.append(first);
-  for (const card of savedCards) { const o=document.createElement("option");o.value=card.id;o.textContent=card.label+" · ••••"+card.pan_last4;panSelect.append(o); }
-  panSelect.disabled = !session || !savedCards.length;
-  updateAllotmentButton();
- }
  cardsList.replaceChildren();
  if(!cards.length){const p=document.createElement("p");p.className="pan-empty";p.textContent="No PAN cards saved yet.";cardsList.append(p);return;}
  for(const card of cards){
@@ -46,8 +36,8 @@ function renderCards(cards) {
 }
 async function loadCards(){if(!session)return;cardsList.textContent="Loading your private PAN cards…";try{const data=await vault({action:"list"});renderCards(data.cards||[]);if(!encryptionSelfTestPassed){const test=await vault({action:"self-test"});if(test?.self_test!=="passed"||test?.stored!==false)throw new Error("Encryption self-test did not return the expected result.");encryptionSelfTestPassed=true;notice("Security check passed. Encryption keys are working; no PAN was saved.");}}catch(e){cardsList.textContent=cardsList.textContent==="Loading your private PAN cards…"?"":cardsList.textContent;notice("Security check: "+e.message,true);}}
 function updateAllotmentButton(){
- const button=$("#allotment-check"),pan=$("#allotment-pan"),ipo=$("#allotment-ipo");
- if(button)button.disabled=!session||!pan?.value||!ipo?.value;
+ const button=$("#allotment-check"),ipo=$("#allotment-ipo");
+ if(button)button.disabled=!session||!ipo?.value;
 }
 async function loadKfintechIssues(){
  const select=$("#allotment-ipo"); if(!select||!session)return;
@@ -61,7 +51,13 @@ async function loadKfintechIssues(){
   select.disabled=!kfintechIssues.length;updateAllotmentButton();
  }catch(e){select.replaceChildren();const o=document.createElement("option");o.value="";o.textContent="Could not load IPO list — retry";select.append(o);select.disabled=false;notice("KFintech IPO list: "+e.message,true);}
 }
-async function sync(next){session=next;const signed=!!next?.user;$("#account-trigger").textContent=signed?"My account":"Sign in";authView.hidden=signed;userView.hidden=!signed;if(signed){$("#account-email").textContent=next.user.email||"Signed in";await loadCards();await loadKfintechIssues();}else{cardsList.replaceChildren();savedCards=[];for(const id of ["#allotment-pan","#allotment-ipo"]){const el=$(id);if(el){el.replaceChildren();const o=document.createElement("option");o.value="";o.textContent="Sign in to use allotment checker";el.append(o);el.disabled=true;}}updateAllotmentButton();}}
+async function sync(next){
+ session=next;const signed=!!next?.user;
+ $("#account-trigger").textContent=signed?"My account":"Sign in";
+ authView.hidden=signed;userView.hidden=!signed;
+ if(signed){$("#account-email").textContent=next.user.email||"Signed in";await loadCards();await loadKfintechIssues();}
+ else{cardsList.replaceChildren();const el=$("#allotment-ipo");if(el){el.replaceChildren();const o=document.createElement("option");o.value="";o.textContent="Sign in to load IPOs";el.append(o);el.disabled=true;}updateAllotmentButton();}
+}
 $("#account-trigger").addEventListener("click",async()=>{modal.hidden=false;document.body.classList.add("account-open");const {data}=await supabase.auth.getSession();await sync(data.session);});
 function close(){modal.hidden=true;document.body.classList.remove("account-open");notice("");}
 $("#account-close").addEventListener("click",close);
@@ -76,30 +72,16 @@ $("#account-reset").addEventListener("click",async()=>{const email=$("#login-ema
 panForm.addEventListener("submit",async e=>{e.preventDefault();if(!session)return notice("Please sign in first.",true);busy(panForm,true);notice("");try{await vault({action:"add",label:$("#pan-label").value.trim(),pan:$("#pan-number").value,ownerConsent:$("#pan-owner-consent").checked});panForm.reset();await loadCards();notice("PAN encrypted and saved to your account.");}catch(err){notice(err.message||"Could not save PAN.",true);}finally{busy(panForm,false);}});
 $("#account-signout").addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();if(error)return notice(error.message,true);await sync(null);notice("Signed out.");});
 
-$("#allotment-pan").addEventListener("change",updateAllotmentButton);
 $("#allotment-ipo").addEventListener("change",updateAllotmentButton);
-$("#allotment-check").addEventListener("click",async()=>{
- const panCardId=$("#allotment-pan").value,ipoName=$("#allotment-ipo").value,button=$("#allotment-check"),result=$("#allotment-result");
- if(!session)return notice("Please sign in first.",true);
- if(!panCardId||!ipoName)return;
- if(!confirm("Send the selected saved PAN to KFintech now to check "+ipoName+"?"))return;
- button.disabled=true;button.textContent="Checking…";result.hidden=true;
- try{
-  const data=await vault({action:"check-kfintech",panCardId,ipoName});
-  result.dataset.state=data.status==="lookup_failed"?"error":"success";
-  const heading=data.status==="allotted"?"Allotted":data.status==="not_allotted"?"Not allotted":data.status==="not_applied"?"No application found":"Lookup could not be completed";
-  result.replaceChildren();
-  const strong=document.createElement("strong");strong.textContent=heading;result.append(strong);
-  const detail=document.createElement("div");
-  if(data.status==="allotted")detail.textContent="Shares allotted: "+(data.shares_allotted??"—");
-  else if(data.status==="not_allotted")detail.textContent="Application found. Shares allotted: 0.";
-  else detail.textContent=data.message||"KFintech did not return a confirmed result.";
-  result.append(detail);
-  const meta=document.createElement("small");meta.textContent="IPO: "+data.ipo+" · PAN ending "+data.pan_last4+" · "+new Date(data.checked_at).toLocaleString("en-IN");result.append(meta);
-  result.hidden=false;
- }catch(e){result.dataset.state="error";result.textContent=e.message||"Allotment check failed.";result.hidden=false;}
- finally{button.textContent="Check allotment";updateAllotmentButton();}
+$("#allotment-check").addEventListener("click",()=>{
+ const ipoName=$("#allotment-ipo").value;
+ if(!session){notice("Please sign in first.",true);return;}
+ if(!ipoName)return;
+ const result=$("#allotment-result");
+ result.dataset.state="success";
+ result.textContent="Opening KFintech for "+ipoName+". Select the IPO, choose PAN, complete the CAPTCHA and submit on the official site.";
+ result.hidden=false;
+ window.open("https://ipostatus.kfintech.com/","_blank","noopener,noreferrer");
 });
-
 supabase.auth.onAuthStateChange((_event,next)=>{queueMicrotask(()=>sync(next));});
 const {data:initial}=await supabase.auth.getSession();await sync(initial.session);
