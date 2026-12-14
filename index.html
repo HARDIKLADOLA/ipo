@@ -96,16 +96,26 @@ function render(){
  $("#ipo-list").innerHTML=shown.map(card).join("");
  $("#empty").style.display=shown.length?"none":"block";
 }
-$("[data-filter]").forEach(b=>b.addEventListener("click",()=>{$("[data-filter]").forEach(x=>x.classList.remove("active"));b.classList.add("active");filter=b.dataset.filter;render()}));
-$("[data-board]").forEach(b=>b.addEventListener("click",()=>{$("[data-board]").forEach(x=>x.classList.remove("active"));b.classList.add("active");boardFilter=b.dataset.board;render()}));
+$$("[data-filter]").forEach(b=>b.addEventListener("click",()=>{$$("[data-filter]").forEach(x=>x.classList.remove("active"));b.classList.add("active");filter=b.dataset.filter;render()}));
+$$("[data-board]").forEach(b=>b.addEventListener("click",()=>{$$("[data-board]").forEach(x=>x.classList.remove("active"));b.classList.add("active");boardFilter=b.dataset.board;render()}));
 $("#search-toggle").addEventListener("click",()=>{const box=$("#search-control"),open=box.classList.toggle("expanded");$("#search-toggle").setAttribute("aria-label",open?"Close search":"Open search");if(open)$("#search").focus();else{$("#search").value="";render()}});
 ["#search","#sort"].forEach(s=>$(s).addEventListener(s==="#search"?"input":"change",render));
-fetch("./data/ipos.json?"+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("IPO data could not be loaded");return r.json()}).then(data=>{
- rows=Array.isArray(data.data)?data.data:[];
+fetch("./data/ipos.json?"+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Data file returned HTTP "+r.status);return r.json()}).then(data=>{
+ const records=Array.isArray(data)?data:data&&Array.isArray(data.data)?data.data:null;
+ if(!records)throw Error("The IPO data file has an unexpected format.");
+ rows=records;
  render();
- if(data.updated_at){const d=new Date(data.updated_at);$("#updated").textContent="Data refreshed "+d.toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"})+" IST";}
- else $("#updated").textContent="Waiting for the first data refresh";
-}).catch(()=>{$("#updated").textContent="IPO data could not be loaded";render()});
+ const stamp=data&&data.updated_at;
+ if(stamp){const d=new Date(stamp);$("#updated").textContent=Number.isNaN(d.getTime())?"IPO data loaded":"Updated "+d.toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"})+" IST";}
+ else $("#updated").textContent="IPO data loaded";
+}).catch(error=>{
+ console.error("IPO Radar data error:",error);
+ $("#updated").textContent=error.message||"IPO data could not be loaded";
+ $("#result-count").textContent="Data unavailable";
+ $("#ipo-list").innerHTML="";
+ $("#empty").style.display="block";
+ $("#empty").innerHTML="<strong>Could not load IPO data</strong><span>Refresh the page in a moment. If this continues, check the data source.</span>";
+});
 </script>
 </body>
 </html>
