@@ -325,7 +325,7 @@ html{scroll-behavior:smooth;scroll-padding-top:22px}
 <main>
 <section id="ipos">
 <div class="controls"><div class="search-control" id="search-control"><button class="search-toggle" id="search-toggle" aria-label="Open search" aria-expanded="false" aria-controls="search" title="Search">⌕</button><input id="search" type="search" placeholder="Search IPOs…" aria-label="Search IPOs"></div><div class="board-tabs" role="group" aria-label="IPO category"><button class="board-tab active" data-board="all" aria-pressed="true">All</button><button class="board-tab" data-board="mainboard" aria-pressed="false">Mainboard</button><button class="board-tab" data-board="sme" aria-pressed="false">SME</button></div><select class="select" id="sort" aria-label="Sort IPOs"><option value="date">Date</option><option value="name">Name</option><option value="gmp">GMP amount ↓</option><option value="gmp-percent">GMP percentage ↓</option><option value="current-price">Current price ↓</option></select></div>
-<div class="tabs" role="group" aria-label="Filter IPO status"><button class="tab" data-filter="upcoming" aria-pressed="false">Upcoming <span data-count="upcoming"></span></button><button class="tab" data-filter="open" aria-pressed="false">Open <span data-count="open"></span></button><button class="tab" data-filter="completed" aria-pressed="false">Allotted / Listed / Closed <span data-count="completed"></span></button><button class="tab active" data-filter="all" aria-pressed="true">All IPOs <span data-count="all"></span></button></div>
+<div class="tabs" role="group" aria-label="Filter IPO status"><button class="tab" data-filter="upcoming" aria-pressed="false">Upcoming <span data-count="upcoming"></span></button><button class="tab active" data-filter="open" aria-pressed="true">Open <span data-count="open"></span></button><button class="tab" data-filter="completed" aria-pressed="false">Allotted / Listed / Closed <span data-count="completed"></span></button><button class="tab" data-filter="all" aria-pressed="false">All IPOs <span data-count="all"></span></button></div>
 <div class="data-warning" id="data-warning" role="status"></div><div class="loading-state" id="loading-state" role="status"><span class="loading-dot"></span>Loading IPO information…</div><div class="list" id="ipo-list" aria-live="polite"></div><div class="empty" id="empty"><strong>No IPOs found</strong><span>Try a different search or filter.</span></div>
 </section>
 <section class="tools">
@@ -352,7 +352,7 @@ const has=v=>v!==null&&v!==undefined&&v!=="";
 const value=(v)=>has(v)?String(v):"Not provided";
 const money=v=>has(v)&&Number.isFinite(Number(v))?"₹"+Number(v).toLocaleString("en-IN",{maximumFractionDigits:2}):"Not provided";
 const date=v=>{if(!has(v))return "Not announced";const d=new Date(v+"T00:00:00");return Number.isNaN(d.getTime())?String(v):d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})};
-let rows=[],filter="all",boardFilter="all",dataUpdatedAt=null;
+let rows=[],filter="open",boardFilter="all",dataUpdatedAt=null;
 let registrarDirectoryIssues=[],registrarDetectionLoaded=false,registrarDetectionError="",officialDocumentRegistrars={},officialDocumentDetectionLoaded=false;
 function normalizeRegistrarIpo(value){return String(value||"").toLowerCase().replace(/\b(?:ipo|limited|ltd|public|private|pvt|company|co)\b/g," ").replace(/[^a-z0-9]/g,"")}
 function detectIpoRegistrar(name){
