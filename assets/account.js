@@ -51,7 +51,7 @@ function renderCards(cards) {
 async function loadCards(){if(!session)return;cardsList.textContent="Loading your private PAN cards…";try{const data=await vault({action:"list"});renderCards(data.cards||[]);if(!encryptionSelfTestPassed){const test=await vault({action:"self-test"});if(test?.self_test!=="passed"||test?.stored!==false)throw new Error("Encryption self-test did not return the expected result.");encryptionSelfTestPassed=true;notice("Security check passed. Encryption keys are working; no PAN was saved.");}}catch(e){cardsList.textContent=cardsList.textContent==="Loading your private PAN cards…"?"":cardsList.textContent;notice("Security check: "+e.message,true);}}
 function normalizeIpoName(value){
  return String(value||"").toLowerCase()
-  .replace(/\\b(ipo|limited|ltd|public|private|pvt|company|co)\\b/g," ")
+  .replace(/\b(?:ipo|limited|ltd|public|private|pvt|company|co)\b/g," ")
   .replace(/[^a-z0-9]/g,"");
 }
 function findRegistrarIssue(name){
