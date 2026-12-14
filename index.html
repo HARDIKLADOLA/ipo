@@ -112,7 +112,7 @@ footer{padding:17px 0 22px;margin-top:22px}
  .stat-value{font-size:21px}
  .filter{font-size:9px}
 }
-</style>
+.ipo-list{display:grid;gap:10px}.ipo-card{padding:17px 19px}.ipo-top{display:flex;justify-content:space-between;gap:12px;align-items:start}.ipo-top h3{margin:5px 0 3px}.ipo-top p{margin:0}.ipo-status{font-size:10px;padding:6px 9px;border-radius:99px;background:var(--bluewash);color:var(--blue);white-space:nowrap}.ipo-status.open{color:var(--green)}.ipo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}.ipo-grid small{display:block;color:var(--muted);font-size:9px;margin-bottom:5px}.ipo-grid b{font-size:11px}.ipo-bottom{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:11px;color:var(--muted);font-size:10px}.ipo-bottom b{color:var(--ink)}.ipo-bottom a{color:var(--blue);text-decoration:none;font-weight:650}@media(max-width:500px){.ipo-card{padding:14px}.ipo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.ipo-top h3{font-size:15px}.ipo-bottom{font-size:9px}}</style>
 </head>
 <body>
 <div class="wrap">
@@ -131,7 +131,7 @@ footer{padding:17px 0 22px;margin-top:22px}
 <section class="section" id="ipos">
 <div class="section-head"><div><div class="eyebrow">Explore</div><h2>IPO watchlist</h2><p>Find the issue you're looking for.</p></div><div class="filters" role="group" aria-label="Filter IPOs"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="open">Open</button><button class="filter" data-filter="upcoming">Upcoming</button><button class="filter" data-filter="closed">Closed</button></div></div>
 <div class="toolbar"><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search IPO name" aria-label="Search IPOs"></label><select class="sort" id="sort" aria-label="Sort IPOs"><option value="date">Opening date</option><option value="name">Company name</option></select></div>
-<div class="glass empty" id="empty"><div class="empty-icon">↗</div><b>IPO data will appear here</b><p>We're preparing the live data connection. Once connected, this section will show upcoming, open and closed IPOs.</p></div>
+<div id="ipo-list" class="ipo-list"></div><div class="glass empty" id="empty"><div class="empty-icon">↗</div><b>IPO data will appear here</b><p>We're preparing the live data connection. Once connected, this section will show upcoming, open and closed IPOs.</p></div>
 </section>
 <section class="tools-grid">
 <div class="glass panel" id="allotment"><div class="eyebrow">Investor tools</div><h3>Check IPO allotment</h3><p>Choose the registrar or exchange used for your IPO application. Your PAN is never requested here.</p><div class="links"><a class="link" href="https://ipostatus.kfintech.com/" target="_blank" rel="noopener">KFin Technologies <span>↗</span></a><a class="link" href="https://in.mpms.mufg.com/Initial_Offer/public-issues.html" target="_blank" rel="noopener">MUFG Intime <span>↗</span></a><a class="link" href="https://www.bigshareonline.com/ipo_Allotment.html" target="_blank" rel="noopener">Bigshare <span>↗</span></a><a class="link" href="https://www.bseindia.com/investors/appli_check.aspx" target="_blank" rel="noopener">BSE <span>↗</span></a></div></div>
@@ -146,10 +146,27 @@ const themeButton=document.getElementById("theme");
 function setTheme(value){document.documentElement.dataset.theme=value;document.querySelector('meta[name="theme-color"]').content=value==="dark"?"#0b0e14":"#f5f7fb";localStorage.setItem("ipo-theme",value)}
 setTheme(localStorage.getItem("ipo-theme")==="dark"?"dark":"light");
 themeButton.addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));
-let activeFilter="all";
-document.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll("[data-filter]").forEach(item=>item.classList.remove("active"));button.classList.add("active");activeFilter=button.dataset.filter;const note=document.querySelector("#empty p");note.textContent=activeFilter==="all"?"We're preparing the live data connection. Once connected, this section will show upcoming, open and closed IPOs.":"Live "+activeFilter+" IPO data will appear here after the data connection is ready."}));
-document.getElementById("search").addEventListener("input",event=>{const note=document.querySelector("#empty p");note.textContent=event.target.value.trim()?"No live IPO records are connected to search yet.":"We're preparing the live data connection. Once connected, this section will show upcoming, open and closed IPOs."});
-document.getElementById("sort").addEventListener("change",()=>{});
+let activeFilter="all", ipoRows=[];
+const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cash=v=>v==null?"—":"₹"+Number(v).toLocaleString("en-IN");
+function renderIpos(){
+ const q=document.getElementById("search").value.trim().toLowerCase();
+ let rows=ipoRows.filter(x=>(activeFilter==="all"||String(x.status||"").toLowerCase()===activeFilter)&&[x.display_name,x.name,x.type].join(" ").toLowerCase().includes(q));
+ rows.sort((a,b)=>document.getElementById("sort").value==="name"?String(a.display_name||a.name).localeCompare(String(b.display_name||b.name)):String(a.open_date||"9999").localeCompare(String(b.open_date||"9999")));
+ const counts={upcoming:0,open:0,closed:0};ipoRows.forEach(x=>{const k=String(x.status||"").toLowerCase();if(k in counts)counts[k]++});
+ document.querySelectorAll(".stat-value").forEach((el,i)=>el.textContent=[counts.upcoming,counts.open,counts.closed][i]);
+ const empty=document.getElementById("empty");
+ if(!rows.length){empty.style.display="block";empty.querySelector("b").textContent=ipoRows.length?"No matching IPOs":"IPO data is not available yet";empty.querySelector("p").textContent=ipoRows.length?"Try another filter or search term.":"The automatic data update has not completed yet. Please check back later.";return}
+ empty.style.display="none";
+ document.getElementById("ipo-list").innerHTML=rows.map(x=>{
+  const g=x.gmp||{},status=String(x.status||"").toLowerCase();
+  return '<article class="glass panel ipo-card"><div class="ipo-top"><div><div class="eyebrow">'+esc(x.type||"IPO")+'</div><h3>'+esc(x.display_name||x.name||"IPO")+'</h3><p>'+esc(x.sector||x.industry||"India")+'</p></div><span class="ipo-status '+esc(status)+'">'+esc(x.status||"—")+'</span></div><div class="ipo-grid"><div><small>Price band</small><b>'+esc(x.price_band||"To be announced")+'</b></div><div><small>Issue size</small><b>'+esc(x.issue_size||"—")+(x.issue_size?" Cr":"")+'</b></div><div><small>Open date</small><b>'+esc(x.open_date||"TBA")+'</b></div><div><small>Close date</small><b>'+esc(x.close_date||"TBA")+'</b></div></div><div class="ipo-bottom"><span>GMP <b>'+(g.price==null?"—":cash(g.price))+'</b>'+(g.updated_at_label?" · "+esc(g.updated_at_label):"")+'</span><a href="'+esc(x.web_url||"https://www.ipoguru.in/")+'" target="_blank" rel="noopener">Details ↗</a></div></article>';
+ }).join("");
+}
+document.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll("[data-filter]").forEach(item=>item.classList.remove("active"));button.classList.add("active");activeFilter=button.dataset.filter;renderIpos()}));
+document.getElementById("search").addEventListener("input",renderIpos);
+document.getElementById("sort").addEventListener("change",renderIpos);
+fetch("./data/ipos.json?"+Date.now()).then(r=>{if(!r.ok)throw Error("Data file unavailable");return r.json()}).then(json=>{ipoRows=Array.isArray(json.data)?json.data:[];renderIpos();const stamp=json.updated_at?new Date(json.updated_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"})+" IST":"Awaiting first update";document.querySelector(".notice span:last-child").innerHTML='<b>Data updates automatically.</b> Calendar and GMP by <a href="https://www.ipoguru.in/" target="_blank" rel="noopener">IPO Guru</a> · '+esc(stamp);}).catch(()=>renderIpos());
 </script>
 </body>
 </html>
