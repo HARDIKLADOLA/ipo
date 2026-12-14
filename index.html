@@ -413,8 +413,8 @@ function card(x){
  const miniFactsHtml=miniFacts?'<div class="ipo-mini-facts">'+miniFacts+'</div>':"";
  const allotmentSignal=[x.allotment_status,x.allotment_result,x.allotment_status_text,x.application_status].filter(has).map(v=>String(v).trim().toLowerCase());
  const allotmentDateKey=has(x.allotment_date)?String(x.allotment_date).slice(0,10):"";
- const allotmentDateReached=/^\\d{4}-\\d{2}-\\d{2}$/.test(allotmentDateKey)&&allotmentDateKey<=indiaToday();
- const allotmentDeclared=["allotted","listed"].includes(category(x))||allotmentSignal.some(v=>/\\ballotted\\b|allotment (declared|completed|finali[sz]ed)/.test(v));
+ const allotmentDateReached=/^\d{4}-\d{2}-\d{2}$/.test(allotmentDateKey)&&allotmentDateKey<=indiaToday();
+ const allotmentDeclared=["allotted","listed"].includes(category(x))||allotmentSignal.some(v=>/\ballotted\b|allotment (declared|completed|finali[sz]ed)/.test(v));
  const allotmentAvailable=allotmentDeclared||allotmentDateReached;
  const allotmentAction=has(x.name)&&allotmentAvailable?'<div class="ipo-allotment-action"><button type="button" class="ipo-allotment-check" data-ipo-name="'+esc(x.name)+'">Check Allotment</button><div class="ipo-allotment-results" hidden></div></div>':"";
  const sourceUrl=safeExternalUrl(x.web_url),sourceLink=sourceUrl?'<a class="source-link" href="'+esc(sourceUrl)+'" target="_blank" rel="noopener noreferrer">IPO source details ↗</a>':"";
@@ -515,6 +515,6 @@ loadIpoFeed().then(data=>{
  $("#empty").innerHTML="<strong>IPO data could not be loaded</strong><span>"+esc(error.message||"Please refresh the page.")+"</span><button type=\"button\" id=\"retry-data\" class=\"source-link\">Retry loading</button>";$("#retry-data").addEventListener("click",()=>location.reload());
 });
 </script>
-<script type="module" src="assets/account.js?v=20261214-15"></script>
+<script type="module" src="assets/account.js?v=20261214-16"></script>
 </body>
 </html>
