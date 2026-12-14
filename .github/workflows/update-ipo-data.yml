@@ -3,8 +3,9 @@ name: Update IPO data
 on:
   workflow_dispatch:
   schedule:
-    # Once daily at 09:30 IST (04:00 UTC), within the free API quota.
-    - cron: "0 4 * * *"
+    # Six refreshes daily at 09:30, 11:30, 13:30, 15:30, 17:30 and 19:30 IST.
+    # GitHub Actions cron uses UTC; scheduled runs can be delayed slightly.
+    - cron: "0 4,6,8,10,12,14 * * *"
 
 permissions:
   contents: write
