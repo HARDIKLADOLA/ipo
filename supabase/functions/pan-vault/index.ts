@@ -30,6 +30,17 @@ async function encrypt(pan: string, bytes: Uint8Array) {
   const out = new Uint8Array(iv.length + cipher.length); out.set(iv); out.set(cipher, iv.length); return b64(out);
 }
 
+
+async function decrypt(value: string, bytes: Uint8Array) {
+  const packed = Uint8Array.from(atob(value), c => c.charCodeAt(0));
+  if (packed.length <= 12) throw new Error("Invalid encrypted test value");
+  const iv = packed.slice(0, 12);
+  const cipher = packed.slice(12);
+  const k = await crypto.subtle.importKey("raw", bytes, "AES-GCM", false, ["decrypt"]);
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, k, cipher);
+  return new TextDecoder().decode(plain);
+}
+
 Deno.serve(async req => {
   if (req.method === "OPTIONS") return new Response("ok", { headers });
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
@@ -48,6 +59,16 @@ Deno.serve(async req => {
     const userId = authData.user.id;
     const admin = createClient(url, secret, { auth: { persistSession: false, autoRefreshToken: false } });
     const body = await req.json();
+    if (body.action === "self-test") {
+      const sample = "IPO_RADAR_SYNTHETIC_ENCRYPTION_CHECK";
+      const encryptionKey = keyFromEnv("PAN_ENCRYPTION_KEY");
+      const hashKey = keyFromEnv("PAN_HASH_KEY");
+      const encrypted = await encrypt(sample, encryptionKey);
+      const recovered = await decrypt(encrypted, encryptionKey);
+      const fingerprint = await hmac(sample, hashKey);
+      if (recovered !== sample || !fingerprint) return reply({ error: "Encryption self-test failed." }, 500);
+      return reply({ self_test: "passed", encryption: "passed", fingerprint: "passed", stored: false });
+    }
     if (body.action === "list") {
       const { data, error } = await admin.from("pan_cards").select("id,label,pan_last4,created_at").eq("user_id", userId).order("created_at", { ascending: false });
       if (error) return reply({ error: "Unable to load saved PAN cards." }, 500);
