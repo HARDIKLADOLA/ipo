@@ -248,11 +248,11 @@ function registrarFromOfferText(text:string){
  const found=rules.filter(([,re])=>re.test(scan)).map(([name])=>name);
  return found.length===1?{registrar:found[0],confidence:"high"}:found.length>1?{registrar:null,confidence:"ambiguous",candidates:found}:{registrar:null,confidence:"unrecognized"};
 }
-async function sebiOfferDocumentRegistrar(companyName:string){
+async function sebiOfferDocumentRegistrar(companyName:string,listingHtml?:string){
  const listingUrl="https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&smid=0&ssid=15";
- const listing=await fetch(listingUrl,{headers:{"User-Agent":"Mozilla/5.0 IPO-Radar/1.0","Accept":"text/html"},signal:AbortSignal.timeout(12000)});
- if(!listing.ok)throw new Error("SEBI public-issues filing list unavailable.");
- const html=await listing.text(),target=normalizeDocumentCompany(companyName);
+ let html=listingHtml;
+ if(!html){const listing=await fetch(listingUrl,{headers:{"User-Agent":"Mozilla/5.0 IPO-Radar/1.0","Accept":"text/html"},signal:AbortSignal.timeout(12000)});if(!listing.ok)throw new Error("SEBI public-issues filing list unavailable.");html=await listing.text();}
+ const target=normalizeDocumentCompany(companyName);
  const candidates:{title:string;url:string}[]=[];
  for(const m of html.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)){
   const title=m[2].replace(/<[^>]+>/g," ").replace(/&amp;/g,"&").replace(/\s+/g," ").trim();
@@ -296,9 +296,13 @@ async function sebiOfferDocumentRegistrar(companyName:string){
 async function officialDocumentRegistrarBatch(names:unknown[]){
  const list=[...new Set(names.map(x=>String(x||"").trim()).filter(x=>x.length>2))].slice(0,40);
  const results:Record<string,any>={};
+ const listingUrl="https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&smid=0&ssid=15";
+ let listingHtml="";
+ try{const response=await fetch(listingUrl,{headers:{"User-Agent":"Mozilla/5.0 IPO-Radar/1.0","Accept":"text/html"},signal:AbortSignal.timeout(12000)});if(!response.ok)throw new Error("SEBI public-issues filing list unavailable.");listingHtml=await response.text();}
+ catch(_){for(const name of list)results[name]={status:"source_unavailable",source:"SEBI"};return results;}
  for(let i=0;i<list.length;i+=3){
   await Promise.all(list.slice(i,i+3).map(async name=>{
-   try{const found=await sebiOfferDocumentRegistrar(name);if(found.status!=="not_found")results[name]=found;}
+   try{const found=await sebiOfferDocumentRegistrar(name,listingHtml);if(found.status!=="not_found")results[name]=found;}
    catch(_){results[name]={status:"source_unavailable",source:"SEBI"};}
   }));
  }
