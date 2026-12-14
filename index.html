@@ -302,7 +302,7 @@ loadIpoFeed().then(data=>{
  console.error("IPO Radar data error:",error);
  $("#ipo-list").innerHTML="";
  $("#empty").style.display="block";
- $("#empty").innerHTML="<strong>IPO data could not be loaded</strong><span>"+esc(error.message||"Please refresh the page.")+"</span>";
+ $("#empty").innerHTML="<strong>IPO data could not be loaded</strong><span>"+esc(error.message||"Please refresh the page.")+"</span><button type=\"button\" id=\"retry-data\" class=\"source-link\">Retry loading</button>";$("#retry-data").addEventListener("click",()=>location.reload());
 });
 </script>
 </body>
