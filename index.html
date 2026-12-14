@@ -147,6 +147,15 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,su
  .mobile-menu a:active{background:var(--surface2)}
 }
 .compact-ipo .compact-board-tag{display:inline-flex;width:max-content;margin-top:5px;padding:3px 7px;border-radius:6px;font-size:8px;font-weight:750;letter-spacing:.075em;line-height:1.25}.compact-ipo .compact-board-tag.board{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 25%,var(--line));color:var(--accent)}
+
+/* Compact issue facts and closing countdown */
+.compact-dates{display:flex;align-items:center;flex-wrap:wrap;gap:5px 9px}
+.closing-countdown{display:inline-flex;align-items:center;padding:3px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:10px;font-weight:650;line-height:1.3}
+.ipo-mini-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:12px 20px 14px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--surface2) 36%,transparent)}
+.ipo-mini-fact{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ipo-mini-fact span{font-size:10px;color:var(--muted);font-weight:540;line-height:1.25}
+.ipo-mini-fact strong{font-size:12px;color:var(--ink);font-weight:650;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.ipo-mini-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 14px;padding:11px 15px 13px}.ipo-mini-fact span{font-size:9px}.ipo-mini-fact strong{font-size:11px}.closing-countdown{font-size:9px}}
 </style>
 </head>
 <body>
@@ -214,6 +223,11 @@ function card(x){
  if(a&&b){dateText=a.month===b.month&&a.year===b.year?a.weekday+", "+a.day+" – "+b.weekday+", "+b.day+" "+b.month+" "+b.year:a.weekday+", "+a.day+" "+a.month+" – "+b.weekday+", "+b.day+" "+b.month+" "+b.year}
  else if(a){dateText="Opens "+a.weekday+", "+a.day+" "+a.month+" "+a.year}
  else if(b){dateText="Closes "+b.weekday+", "+b.day+" "+b.month+" "+b.year}
+ let closingHint="";
+ if(b&&["open","upcoming"].includes(statusKey)&&/^\d{4}-\d{2}-\d{2}$/.test(x.close_date)){
+  const today=indiaToday(),days=Math.round((Date.parse(x.close_date+"T00:00:00Z")-Date.parse(today+"T00:00:00Z"))/86400000);
+  if(days===0)closingHint="Closes today";else if(days===1)closingHint="Closes tomorrow";else if(days>1&&days<=14)closingHint="Closes in "+days+" days";
+ }
  const price=has(x.price_band)?String(x.price_band).replace(/-/g," – "):(has(x.price_min)&&has(x.price_max)?money(x.price_min)+" – "+money(x.price_max):"Not announced");
  const gmpValue=gmp===null?"—":(gmp<0?"−":"")+money(Math.abs(gmp));
  const gmpPercent=pct===null?"":'<span class="compact-gmp-percent '+direction+'">('+esc(pct)+'%)</span>';
@@ -227,8 +241,16 @@ function card(x){
  const completedStats='<div class="compact-stats compact-completed-stats">'+priceStat("Issue price",issuePrice,null)+priceStat("Listing price",listingPrice,listingGain)+priceStat("Current price",currentPrice,currentGain)+'</div>';
  const regularStats='<div class="compact-stats"><div class="compact-stat"><span>Price range</span><strong>'+esc(price)+'</strong></div><div class="compact-stat"><span>GMP</span><strong class="compact-gmp '+direction+'">'+esc(gmpValue)+' '+gmpPercent+'</strong></div><div class="compact-stat"><span>Subscription</span><strong>'+esc(subscription)+'</strong></div></div>';
  const cardStats=["allotted","listed","closed"].includes(statusKey)?completedStats:regularStats;
+ const fact=(label,value)=>has(value)?'<div class="ipo-mini-fact"><span>'+label+'</span><strong>'+value+'</strong></div>':"";
+ const issueSize=has(x.issue_size)&&Number.isFinite(Number(x.issue_size))?"₹"+compactNumber(x.issue_size)+" Cr":null;
+ const lotSize=has(x.lot_size)&&Number.isFinite(Number(x.lot_size))?compactNumber(x.lot_size)+" shares":null;
+ const minInvestment=has(x.min_investment)&&Number.isFinite(Number(x.min_investment))?money(x.min_investment):null;
+ const allotmentDate=datePart(x.allotment_date);
+ const allotmentText=allotmentDate?allotmentDate.day+" "+allotmentDate.month:null;
+ const miniFacts=[fact("Issue size",issueSize),fact("Lot size",lotSize),fact("Min. investment",minInvestment),fact("Allotment",allotmentText)].filter(Boolean).join("");
+ const miniFactsHtml=miniFacts?'<div class="ipo-mini-facts">'+miniFacts+'</div>':"";
  const sourceUrl=safeExternalUrl(x.web_url),sourceLink=sourceUrl?'<a class="source-link" href="'+esc(sourceUrl)+'" target="_blank" rel="noopener noreferrer">IPO source details ↗</a>':"";
- return '<article class="ipo compact-ipo" data-status="'+esc(statusKey)+'" data-gmp="'+direction+'"'+style+'><div class="compact-ipo-top"><div class="compact-company">'+logo+'<div class="compact-company-copy"><div class="company-name">'+company+'</div>'+boardTag+secondary+'<div class="compact-dates">'+esc(dateText)+'</div></div></div><span class="status '+esc(statusKey)+'">'+esc(displayStatus)+'</span></div>'+cardStats+'<details class="details"><summary>View all IPO details</summary><div class="detail-body">'+details(x)+sourceLink+'</div></details></article>';
+ return '<article class="ipo compact-ipo" data-status="'+esc(statusKey)+'" data-gmp="'+direction+'"'+style+'><div class="compact-ipo-top"><div class="compact-company">'+logo+'<div class="compact-company-copy"><div class="company-name">'+company+'</div>'+boardTag+secondary+'<div class="compact-dates">'+esc(dateText)+(closingHint?'<span class="closing-countdown">'+esc(closingHint)+'</span>':"")+'</div></div></div><span class="status '+esc(statusKey)+'">'+esc(displayStatus)+'</span></div>'+cardStats+miniFactsHtml+'<details class="details"><summary>View all IPO details</summary><div class="detail-body">'+details(x)+sourceLink+'</div></details></article>';
 }
 function indiaToday(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
 function ipoBoard(x){const t=[x.type,x.sub_type].filter(Boolean).join(" ").toLowerCase();if(/sme|small\s*&?\s*medium|small\s+and\s+medium/.test(t))return "sme";if(/mainboard|main board|regular issue/.test(t))return "mainboard";return "unknown"}
