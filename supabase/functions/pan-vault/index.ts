@@ -408,9 +408,10 @@ Deno.serve(async req => {
        }
        if(!record)return reply({error:"Bigshare lookup unavailable ("+lastError+"). No result was assumed."},502);
        const upstreamStatus=String(record.Status||"").toUpperCase();
-       if(upstreamStatus==="CAPTCHA")return reply({status:"lookup_failed",message:"Bigshare requires CAPTCHA verification. IPO Radar will not bypass CAPTCHA; please use the official portal.",ipo:issue.name,registrar:"Bigshare",shares_allotted:null,application_details:[],pan_last4:card.pan_last4,checked_at:new Date().toISOString()});
+       if(upstreamStatus==="CAPTCHA"){status="lookup_failed";message="Bigshare requires CAPTCHA verification. IPO Radar will not bypass CAPTCHA; please use the official portal.";}
+       else{
        const recordText=[record.DPID,record.Name,record.APPLICATION_NO].filter(Boolean).join(" ");
-       if(["NOTFOUND","NO_RECORD","NO_DATA","NODATA"].includes(upstreamStatus)||/no\\s*data|no\\s*record|not\\s*found|not\\s*applied|invalid/i.test(recordText)){
+       if(["NOTFOUND","NO_RECORD","NO_DATA","NODATA"].includes(upstreamStatus)||/no\s*data|no\s*record|not\s*found|not\s*applied|invalid/i.test(recordText)){
         status="not_applied";message="Bigshare found no application record for this PAN and IPO.";
        }else{
         const hasFields=record.DPID!==undefined||record.ALLOTED!==undefined||record.APPLIED!==undefined;
@@ -420,6 +421,7 @@ Deno.serve(async req => {
         if(allotted===null&&applied===null)return reply({error:"Bigshare returned no verifiable share counts. No result was assumed."},502);
         sharesAllotted=allotted??0;status=sharesAllotted>0?"allotted":"not_allotted";message=sharesAllotted>0?"Bigshare reports that shares were allotted.":"Bigshare found the application, but reports no shares allotted.";
         applicationDetails=[{category:"Application",applicant_name:record.Name||null,securities_applied:applied,securities_allotted:sharesAllotted,all_fields:{application_no:record.APPLICATION_NO||"",dpid:record.DPID||""}}];
+       }
        }
       }else if(action==="check-maashitla"){
        const url=new URL("https://api.maashitla.com/api/public-issue/search");url.searchParams.set("company_name",issue.name);url.searchParams.set("pan",pan);
