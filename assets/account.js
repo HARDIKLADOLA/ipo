@@ -51,6 +51,8 @@ function renderCards(cards) {
  }
 }
 async function loadCards(){if(!session)return;cardsList.textContent="Loading your private PAN cards…";try{const data=await vault({action:"list"});renderCards(data.cards||[]);if(!encryptionSelfTestPassed){const test=await vault({action:"self-test"});if(test?.self_test!=="passed"||test?.stored!==false)throw new Error("Encryption self-test did not return the expected result.");encryptionSelfTestPassed=true;notice("Security check passed. Encryption keys are working; no PAN was saved.");}}catch(e){cardsList.textContent=cardsList.textContent==="Loading your private PAN cards…"?"":cardsList.textContent;notice("Security check: "+e.message,true);}}
+const officialRegistrarOverrides=[{names:["Jio Platforms","Jio Platforms Limited","JIO PLATFORMS LIMITED","JPL"],registrar:"KFintech",source:"NSE official issue information",url:"https://www.nseindia.in/market-data/issue-information?series=EQ&symbol=JPL&type=Active+Issues"}];
+function verifiedRegistrarOverride(name){const target=normalizeIpoName(name);return officialRegistrarOverrides.find(item=>item.names.some(alias=>normalizeIpoName(alias)===target))||null;}
 function normalizeIpoName(value){
  return String(value||"").toLowerCase()
   .replace(/\b(?:ipo|limited|ltd|public|private|pvt|company|co)\b/g," ")
@@ -131,6 +133,8 @@ async function loadRegistrarDirectory(){
 }
 function registrarForFeedIpo(name){
  const target=normalizeIpoName(name);
+ const override=verifiedRegistrarOverride(name);
+ if(override)return {name:override.registrar,confidence:override.source,verified:true};
  const doc=Object.entries(officialDocumentResults).find(([company,result])=>normalizeIpoName(company)===target)?.[1];
  if(doc?.status==="verified"&&doc.registrar)return {name:doc.registrar,confidence:"Official document",verified:true};
  if(doc?.status==="ambiguous")return {name:"Needs review",confidence:"Conflicting document evidence",verified:false};
@@ -145,7 +149,7 @@ function refreshAllotmentIpoOptions(){
  select.replaceChildren();
  const first=document.createElement("option");first.value="";first.textContent=names.length?"Choose an IPO":"No IPO records available";select.append(first);
  const groups=[
-  ["Verified from official document",[]],
+  ["Verified by official exchange / offer document",[]],
   ["Matched in registrar catalogue",[]],
   ["Registrar not confirmed",[]]
  ];
