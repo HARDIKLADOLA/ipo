@@ -256,6 +256,8 @@ html{scroll-behavior:smooth;scroll-padding-top:22px}
 .allotment-result[hidden]{display:none}
 .allotment-result[data-state="success"]{border-color:rgba(22,139,99,.28)}
 .allotment-result[data-state="error"]{border-color:rgba(201,79,96,.3)}
+ .allotment-result[data-state="warning"]{border:1px solid #d84b55;background:rgba(216,75,85,.09);color:#b52e3b}
+ .allotment-result[data-state="warning"]>strong{display:block;font-size:14px;font-weight:850;letter-spacing:.06em;color:#c72e3b;margin-bottom:4px}
 @media(max-width:520px){.allotment-fields{grid-template-columns:1fr}.allotment-checker{padding:13px}}
 
 
@@ -507,6 +509,6 @@ loadIpoFeed().then(data=>{
  $("#empty").innerHTML="<strong>IPO data could not be loaded</strong><span>"+esc(error.message||"Please refresh the page.")+"</span><button type=\"button\" id=\"retry-data\" class=\"source-link\">Retry loading</button>";$("#retry-data").addEventListener("click",()=>location.reload());
 });
 </script>
-<script type="module" src="assets/account.js?v=20261214-5"></script>
+<script type="module" src="assets/account.js?v=20261214-6"></script>
 </body>
 </html>
