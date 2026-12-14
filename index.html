@@ -197,6 +197,16 @@ html{scroll-behavior:smooth;scroll-padding-top:22px}
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
 
+
+/* Whole IPO card acts as the details disclosure */
+.compact-ipo{cursor:pointer}
+.compact-ipo:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 62%,transparent);outline-offset:4px}
+.compact-ipo .details{border-top:1px solid var(--line)}
+.compact-ipo .detail-body{padding-top:12px}
+.compact-ipo .details:not([open]){display:none}
+.compact-ipo .details[open]{display:block;animation:ipo-details-in .24s ease both}
+@keyframes ipo-details-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+
 </style>
 </head>
 <body>
@@ -291,7 +301,7 @@ function card(x){
  const miniFacts=[fact("Issue size",issueSize),fact("Lot size",lotSize),fact("Min. investment",minInvestment),fact("Allotment",allotmentText)].filter(Boolean).join("");
  const miniFactsHtml=miniFacts?'<div class="ipo-mini-facts">'+miniFacts+'</div>':"";
  const sourceUrl=safeExternalUrl(x.web_url),sourceLink=sourceUrl?'<a class="source-link" href="'+esc(sourceUrl)+'" target="_blank" rel="noopener noreferrer">IPO source details ↗</a>':"";
- return '<article class="ipo compact-ipo" data-status="'+esc(statusKey)+'" data-gmp="'+direction+'"'+style+'><div class="compact-ipo-top"><div class="compact-company">'+logo+'<div class="compact-company-copy"><div class="company-name">'+company+'</div>'+boardTag+secondary+'<div class="compact-dates">'+esc(dateText)+(closingHint?'<span class="closing-countdown">'+esc(closingHint)+'</span>':"")+'</div></div></div><span class="status '+esc(statusKey)+'">'+esc(displayStatus)+'</span></div>'+cardStats+miniFactsHtml+'<details class="details"><summary>View all IPO details</summary><div class="detail-body">'+details(x)+sourceLink+'</div></details></article>';
+ return '<article class="ipo compact-ipo" tabindex="0" role="button" aria-expanded="false" aria-label="Show details for '+company+'" data-status="'+esc(statusKey)+'" data-gmp="'+direction+'"'+style+'><div class="compact-ipo-top"><div class="compact-company">'+logo+'<div class="compact-company-copy"><div class="company-name">'+company+'</div>'+boardTag+secondary+'<div class="compact-dates">'+esc(dateText)+(closingHint?'<span class="closing-countdown">'+esc(closingHint)+'</span>':"")+'</div></div></div><span class="status '+esc(statusKey)+'">'+esc(displayStatus)+'</span></div>'+cardStats+miniFactsHtml+'<details class="details"><div class="detail-body">'+details(x)+sourceLink+'</div></details></article>';
 }
 function indiaToday(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
 function ipoBoard(x){const t=[x.type,x.sub_type].filter(Boolean).join(" ").toLowerCase();if(/sme|small\s*&?\s*medium|small\s+and\s+medium/.test(t))return "sme";if(/mainboard|main board|regular issue/.test(t))return "mainboard";return "unknown"}
@@ -304,6 +314,22 @@ function category(x){
  if(s==="upcoming"||s==="open"||s==="closed")return s;
  return "unknown";
 }
+function toggleIpoCard(card){
+ const panel=card.querySelector(".details");
+ if(!panel)return;
+ panel.open=!panel.open;
+ card.setAttribute("aria-expanded",String(panel.open));
+}
+$("#ipo-list").addEventListener("click",event=>{
+ const card=event.target.closest(".compact-ipo");
+ if(!card||event.target.closest("a,button,input,select,textarea,.detail-body"))return;
+ toggleIpoCard(card);
+});
+$("#ipo-list").addEventListener("keydown",event=>{
+ const card=event.target.closest(".compact-ipo");
+ if(!card||event.target!==card||!(event.key==="Enter"||event.key===" "))return;
+ event.preventDefault();toggleIpoCard(card);
+});
 function render(){
  const q=$("#search").value.trim().toLowerCase(),sort=$("#sort").value;
  let shown=rows.filter(x=>((filter==="all")||(filter==="completed"?["allotted","listed","closed"].includes(category(x)):category(x)===filter))&&(boardFilter==="all"||ipoBoard(x)===boardFilter)&&[x.name,x.display_name,x.sector,x.industry,x.type,x.sub_type].filter(Boolean).join(" ").toLowerCase().includes(q));
