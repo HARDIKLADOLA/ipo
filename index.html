@@ -137,7 +137,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,su
 <main>
 <section id="ipos">
 <div class="controls"><div class="search-control" id="search-control"><button class="search-toggle" id="search-toggle" aria-label="Open search" aria-expanded="false" aria-controls="search" title="Search">⌕</button><input id="search" type="search" placeholder="Search IPOs…" aria-label="Search IPOs"></div><div class="board-tabs" role="group" aria-label="IPO category"><button class="board-tab active" data-board="all" aria-pressed="true">All</button><button class="board-tab" data-board="mainboard" aria-pressed="false">Mainboard</button><button class="board-tab" data-board="sme" aria-pressed="false">SME</button></div><select class="select" id="sort" aria-label="Sort IPOs"><option value="date">Date</option><option value="name">Name</option><option value="gmp">GMP amount ↓</option></select></div>
-<div class="tabs" role="group" aria-label="Filter IPO status"><button class="tab" data-filter="upcoming" aria-pressed="false">Upcoming <span data-count="upcoming"></span></button><button class="tab active" data-filter="open" aria-pressed="true">Open <span data-count="open"></span></button><button class="tab" data-filter="allotted" aria-pressed="false">Allotted <span data-count="allotted"></span></button><button class="tab" data-filter="listed" aria-pressed="false">Listed <span data-count="listed"></span></button><button class="tab" data-filter="closed" aria-pressed="false">Closed <span data-count="closed"></span></button><button class="tab" data-filter="all" aria-pressed="false">All IPOs <span data-count="all"></span></button></div>
+<div class="tabs" role="group" aria-label="Filter IPO status"><button class="tab" data-filter="upcoming" aria-pressed="false">Upcoming <span data-count="upcoming"></span></button><button class="tab active" data-filter="open" aria-pressed="true">Open <span data-count="open"></span></button><button class="tab" data-filter="completed" aria-pressed="false">Allotted / Listed / Closed <span data-count="completed"></span></button><button class="tab" data-filter="all" aria-pressed="false">All IPOs <span data-count="all"></span></button></div>
 <div class="data-warning" id="data-warning" role="status"></div><div class="list" id="ipo-list"></div><div class="empty" id="empty"><strong>No IPOs found</strong><span>Try a different search or filter.</span></div>
 </section>
 <section class="tools">
@@ -208,7 +208,7 @@ function category(x){
 }
 function render(){
  const q=$("#search").value.trim().toLowerCase(),sort=$("#sort").value;
- let shown=rows.filter(x=>(filter==="all"||category(x)===filter)&&(boardFilter==="all"||ipoBoard(x)===boardFilter)&&[x.name,x.display_name,x.sector,x.industry,x.type,x.sub_type].filter(Boolean).join(" ").toLowerCase().includes(q));
+ let shown=rows.filter(x=>((filter==="all")||(filter==="completed"?["allotted","listed","closed"].includes(category(x)):category(x)===filter))&&(boardFilter==="all"||ipoBoard(x)===boardFilter)&&[x.name,x.display_name,x.sector,x.industry,x.type,x.sub_type].filter(Boolean).join(" ").toLowerCase().includes(q));
  shown.sort((a,b)=>{
   if(sort==="name")return String(a.display_name||a.name||"").localeCompare(String(b.display_name||b.name||""));
   if(sort==="gmp"){
@@ -219,12 +219,13 @@ function render(){
   return String(a.open_date||"9999").localeCompare(String(b.open_date||"9999"));
  });
  const scopedRows=rows.filter(x=>boardFilter==="all"||ipoBoard(x)===boardFilter);
- const cats=["upcoming","open","allotted","listed","closed"];
- cats.forEach(k=>{const el=$(`[data-count="${k}"]`);if(el){const count=scopedRows.filter(x=>category(x)===k).length;el.textContent=count;const tab=el.closest("[data-filter]");if(tab)tab.hidden=(k==="closed"&&count===0)}});
+ const cats=["upcoming","open"];
+ cats.forEach(k=>{const el=$(`[data-count="${k}"]`);if(el)el.textContent=scopedRows.filter(x=>category(x)===k).length});
+ const completedCount=$('[data-count="completed"]');if(completedCount)completedCount.textContent=scopedRows.filter(x=>["allotted","listed","closed"].includes(category(x))).length;
  const allCount=$('[data-count="all"]');if(allCount)allCount.textContent=scopedRows.length;
  $("#ipo-list").innerHTML=shown.map(card).join("");
  $("#empty").style.display=shown.length?"none":"block";
- if(!shown.length&&filter==="allotted"){$("#empty").innerHTML="<strong>No confirmed allotments in this data feed</strong><span>IPO Guru currently does not provide a confirmed allotment result for these issues. An allotment date passing does not mean allotment is confirmed.</span>";}else if(!shown.length){$("#empty").innerHTML="<strong>No IPOs found</strong><span>Try a different search or filter.</span>";}
+ if(!shown.length&&filter==="completed"){$("#empty").innerHTML="<strong>No completed IPOs found</strong><span>There are no allotted, listed or closed IPOs matching these filters.</span>";}else if(!shown.length){$("#empty").innerHTML="<strong>No IPOs found</strong><span>Try a different search or filter.</span>";}
 }
 $$("[data-filter]").forEach(b=>b.addEventListener("click",()=>{$$("[data-filter]").forEach(x=>{x.classList.remove("active");x.setAttribute("aria-pressed","false")});b.classList.add("active");b.setAttribute("aria-pressed","true");filter=b.dataset.filter;render()}));
 $$("[data-board]").forEach(b=>b.addEventListener("click",()=>{$$("[data-board]").forEach(x=>{x.classList.remove("active");x.setAttribute("aria-pressed","false")});b.classList.add("active");b.setAttribute("aria-pressed","true");boardFilter=b.dataset.board;render()}));
