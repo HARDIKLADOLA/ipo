@@ -211,12 +211,19 @@ async function postForm(url:string,body:Record<string,string>,cookie:string,refe
 
 
 async function bigshareCatalogue(){
- const response=await fetch("https://ipo.bigshareonline.com/IPO_Status.html",{headers:{"User-Agent":"Mozilla/5.0 IPO-Radar/1.0","Accept":"text/html"},signal:AbortSignal.timeout(15000)});
- if(!response.ok)throw new Error("Bigshare IPO list unavailable.");
- const html=(await response.text()).replace(/<!--[\s\S]*?-->/g," ");
- const issues=htmlOptions(html,"ddlCompany").map(x=>({name:x.name,clientId:x.id}));
- if(!issues.length)throw new Error("Bigshare IPO list format changed.");
- return issues;
+ const mirrors=["ipo.bigshareonline.com","ipo1.bigshareonline.com","ipo2.bigshareonline.com"];
+ let lastError:unknown=null;
+ for(const host of mirrors){
+  try{
+   const response=await fetch("https://"+host+"/IPO_Status.html",{headers:{"User-Agent":"Mozilla/5.0 IPO-Radar/1.0","Accept":"text/html"},signal:AbortSignal.timeout(15000)});
+   if(!response.ok)throw new Error("HTTP "+response.status);
+   const html=(await response.text()).replace(/<!--[\\s\\S]*?-->/g," ");
+   const issues=htmlOptions(html,"ddlCompany").map(x=>({name:x.name,clientId:x.id}));
+   if(!issues.length)throw new Error("IPO dropdown empty or changed.");
+   return issues;
+  }catch(error){lastError=error;}
+ }
+ throw new Error("Bigshare IPO list unavailable: "+String(lastError||"unknown error"));
 }
 
 
@@ -365,7 +372,7 @@ Deno.serve(async req => {
       if (recovered !== sample || !fingerprint) return reply({ error: "Encryption self-test failed." }, 500);
       return reply({ self_test: "passed", encryption: "passed", fingerprint: "passed", stored: false });
     }
-    if (["check-skyline","check-purva","check-maashitla"].includes(body.action)) {
+    if (["check-skyline","check-purva","check-maashitla","check-bigshare"].includes(body.action)) {
       const action=String(body.action),panCardId=String(body.panCardId||""),ipoName=String(body.ipoName||"").trim();
       if(!panCardId||!ipoName||ipoName.length>180)return reply({error:"Choose a saved PAN and IPO."},400);
       const {data:card,error:cardError}=await admin.from("pan_cards").select("id,user_id,encrypted_pan,pan_last4,owner_consent").eq("id",panCardId).eq("user_id",userId).maybeSingle();
@@ -378,12 +385,43 @@ Deno.serve(async req => {
       stage="decrypt-saved-pan-for-"+action;
       const pan=await decrypt(String(card.encrypted_pan),keyFromEnv("PAN_ENCRYPTION_KEY"));
       if(!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan))return reply({error:"Saved PAN could not be validated."},500);
-      const catalogue=action==="check-skyline"?await skylineCatalogue():action==="check-purva"?await purvaCatalogue():await maashitlaCatalogue();
+      const catalogue=action==="check-skyline"?await skylineCatalogue():action==="check-purva"?await purvaCatalogue():action==="check-bigshare"?await bigshareCatalogue():await maashitlaCatalogue();
       const issue=findIssueByName(catalogue,ipoName);
       if(!issue)return reply({error:"This IPO is not currently in the selected registrar's live issue list. No result was assumed."},409);
       stage="request-"+action;
       let status="lookup_failed",message="Registrar response could not be verified.",sharesAllotted:number|null=null,applicationDetails:any[]=[];
-      if(action==="check-maashitla"){
+      if(action==="check-bigshare"){
+       const bodyData={Applicationno:"",Company:String(issue.clientId),SelectionType:"PN",PanNo:pan,txtcsdl:"",txtDPID:"",txtClId:"",ddlType:"",lang:"en"};
+       let lastError="";
+       const mirrors=["ipo.bigshareonline.com","ipo1.bigshareonline.com","ipo2.bigshareonline.com"];
+       let record:any=null;
+       for(const host of mirrors){
+        try{
+         const response=await fetch("https://"+host+"/Data.aspx/FetchIpodetails",{method:"POST",headers:{"Content-Type":"application/json; charset=utf-8","Accept":"application/json, text/javascript, */*; q=0.01","User-Agent":"Mozilla/5.0 IPO-Radar/1.0","Origin":"https://"+host,"Referer":"https://"+host+"/IPO_Status.html"},body:JSON.stringify(bodyData),signal:AbortSignal.timeout(18000)});
+         if(response.status===429)return reply({error:"Bigshare rate limit reached. Please try again later. No result was assumed."},429);
+         if(!response.ok){lastError="HTTP "+response.status;continue;}
+         const payload=await response.json();
+         record=payload?.d;
+         if(!record||typeof record!=="object"){lastError="Unexpected response";continue;}
+         break;
+        }catch(error){lastError=String(error);}
+       }
+       if(!record)return reply({error:"Bigshare lookup unavailable ("+lastError+"). No result was assumed."},502);
+       const upstreamStatus=String(record.Status||"").toUpperCase();
+       if(upstreamStatus==="CAPTCHA")return reply({status:"lookup_failed",message:"Bigshare requires CAPTCHA verification. IPO Radar will not bypass CAPTCHA; please use the official portal.",ipo:issue.name,registrar:"Bigshare",shares_allotted:null,application_details:[],pan_last4:card.pan_last4,checked_at:new Date().toISOString()});
+       const recordText=[record.DPID,record.Name,record.APPLICATION_NO].filter(Boolean).join(" ");
+       if(["NOTFOUND","NO_RECORD","NO_DATA","NODATA"].includes(upstreamStatus)||/no\\s*data|no\\s*record|not\\s*found|not\\s*applied|invalid/i.test(recordText)){
+        status="not_applied";message="Bigshare found no application record for this PAN and IPO.";
+       }else{
+        const hasFields=record.DPID!==undefined||record.ALLOTED!==undefined||record.APPLIED!==undefined;
+        if(!hasFields)return reply({error:"Bigshare returned an unrecognized response format. No result was assumed."},502);
+        const count=(v:any)=>{if(v===undefined||v===null||v==="")return null;const n=Number(String(v).replace(/[^0-9.-]/g,""));return Number.isFinite(n)&&n>=0?n:null;};
+        const allotted=count(record.ALLOTED),applied=count(record.APPLIED);
+        if(allotted===null&&applied===null)return reply({error:"Bigshare returned no verifiable share counts. No result was assumed."},502);
+        sharesAllotted=allotted??0;status=sharesAllotted>0?"allotted":"not_allotted";message=sharesAllotted>0?"Bigshare reports that shares were allotted.":"Bigshare found the application, but reports no shares allotted.";
+        applicationDetails=[{category:"Application",applicant_name:record.Name||null,securities_applied:applied,securities_allotted:sharesAllotted,all_fields:{application_no:record.APPLICATION_NO||"",dpid:record.DPID||""}}];
+       }
+      }else if(action==="check-maashitla"){
        const url=new URL("https://api.maashitla.com/api/public-issue/search");url.searchParams.set("company_name",issue.name);url.searchParams.set("pan",pan);
        const response=await fetch(url,{headers:{"Accept":"application/json","User-Agent":"Mozilla/5.0 IPO-Radar/1.0"},signal:AbortSignal.timeout(20000)});
        if(response.status===404){status="not_applied";message="Maashitla found no application for this PAN and IPO.";}
@@ -424,7 +462,7 @@ Deno.serve(async req => {
       const checkedAt=new Date().toISOString();
       const {error:historyError}=await admin.from("allotment_checks").insert({user_id:userId,pan_card_id:card.id,ipo_name:issue.name,allotment_status:status,checked_at:checkedAt});
       if(historyError)return reply({error:"Registrar responded, but IPO Radar could not save check history."},500);
-      return reply({ipo:issue.name,status,shares_allotted:sharesAllotted,application_details:applicationDetails,message,pan_last4:card.pan_last4,checked_at:checkedAt,registrar:action==="check-skyline"?"Skyline":action==="check-purva"?"Purva Sharegistry":"Maashitla"});
+      return reply({ipo:issue.name,status,shares_allotted:sharesAllotted,application_details:applicationDetails,message,pan_last4:card.pan_last4,checked_at:checkedAt,registrar:action==="check-skyline"?"Skyline":action==="check-purva"?"Purva Sharegistry":action==="check-bigshare"?"Bigshare":"Maashitla"});
     }
 
     if (body.action === "check-mufg") {
