@@ -54,7 +54,16 @@ function normalizeIpoName(value){
   .replace(/\b(?:ipo|limited|ltd|public|private|pvt|company|co)\b/g," ")
   .replace(/[^a-z0-9]/g,"");
 }
-function registrarAction(registrar){return {"KFintech":"check-kfintech","MUFG Intime":"check-mufg","Skyline":"check-skyline","Purva":"check-purva","Maashitla":"check-maashitla","Bigshare":"check-bigshare"}[registrar]||null;}
+function registrarAction(registrar){
+  const key=String(registrar||"").toLowerCase().replace(/[^a-z]/g,"");
+  if(key==="kfintech"||key.includes("kfin"))return "check-kfintech";
+  if(key==="mufgintime"||key.includes("linkintime"))return "check-mufg";
+  if(key.includes("bigshare"))return "check-bigshare";
+  if(key.includes("skyline"))return "check-skyline";
+  if(key.includes("purva"))return "check-purva";
+  if(key.includes("maashitla"))return "check-maashitla";
+  return null;
+}
 const registrarDirectory=[
  ["KFintech","https://ipostatus.kfintech.com/"],
  ["MUFG Intime","https://in.mpms.mufg.com/Initial_Offer/public-issues.html"],
@@ -127,7 +136,7 @@ async function loadOfficialDocumentRegistrars(names){
   if(data?.error)throw new Error(data.error);
   window.dispatchEvent(new CustomEvent("ipo-offer-documents-updated",{detail:{documents:data?.documents||{},loaded:true,source:"SEBI"}}));
  }catch(error){
-  window.dispatchEvent(new CustomEvent("ipo-offer-documents-updated",{detail:{documents,loaded:false,error:error.message||"SEBI document lookup unavailable."}}));
+  window.dispatchEvent(new CustomEvent("ipo-offer-documents-updated",{detail:{documents:{},loaded:false,error:error.message||"SEBI document lookup unavailable."}}));
  }
 }
 window.addEventListener("ipo-data-loaded",event=>{loadOfficialDocumentRegistrars(event.detail?.names||[]);});
