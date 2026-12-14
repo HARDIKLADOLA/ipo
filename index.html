@@ -396,7 +396,8 @@ function details(x){
  const premium=[field("GMP price",money(g.price)),field("GMP percentage",has(g.percentage)?g.percentage+"%":null),field("Estimated listing price",money(g.estimated_listing_price)),field("Kostak",g.kostak),field("Subject to sauda",g.subject_to_sauda),field("GMP updated at",g.updated_at_label||g.updated_at)];
  const performance=[field("Total subscription",has(x.subscription_total)?x.subscription_total+"x":null),field("Actual listing price",money(x.listing_price)),field("Listing gain",has(x.listing_gain_percent)?x.listing_gain_percent+"%":null),field("Current market price",money(x.cmp)),field("Current gain",has(x.current_gain_percent)?x.current_gain_percent+"%":null)];
  const offerDocumentLink=detectedRegistrar?.document?.document_url?'<a class="source-link" href="'+esc(detectedRegistrar.document.document_url)+'" target="_blank" rel="noopener noreferrer">View official SEBI offer document</a>':"";
- return group("Company & classification",general)+offerDocumentLink+group("Important dates",dates)+group("Issue & investment",pricing)+group("Grey market premium",premium)+group("Subscription & performance",performance);
+ const ipoGuruLink=has(x.web_url)&&/^https:\/\/www\.ipoguru\.in\/ipo\/[a-z0-9-]+\/?$/i.test(String(x.web_url))?'<p><a class="source-link" href="'+esc(x.web_url)+'" target="_blank" rel="noopener noreferrer">Open full IPO Guru profile · financials, risks, lead managers &amp; filings ↗</a></p>':"";
+ return group("Company & classification",general)+offerDocumentLink+group("Important dates",dates)+group("Issue & investment",pricing)+group("Grey market premium",premium)+group("Subscription & performance",performance)+ipoGuruLink;
 }
 function card(x){
  const g=x.gmp||{},statusKey=category(x),displayStatus=({upcoming:"Upcoming",open:"Open",allotted:"Allotted",listed:"Listed",closed:"Closed"})[statusKey]||"Status unavailable";
