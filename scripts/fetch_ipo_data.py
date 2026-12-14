@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-API_URL = "https://www.ipoguru.in/api/v2/ipos?months=0"
+API_URL = "https://www.ipoguru.in/api/v1/ipos"
 OUTPUT = Path("data/ipos.json")
 
 
@@ -45,7 +45,6 @@ def main():
         "source": "IPO Guru",
         "source_url": "https://www.ipoguru.in/",
         "updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "plan": payload.get("plan"),
         "count": len(records),
         "data": records,
     }
