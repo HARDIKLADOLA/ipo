@@ -98,6 +98,13 @@ def main():
         if required not in html:
             fail(f"index.html is missing required integration: {required}")
 
+    if 'let rows=[],filter="all"' not in html:
+        fail("IPO dashboard must show All IPOs by default so completed issues remain discoverable")
+    if 'data-filter="all" aria-pressed="true"' not in html:
+        fail("All IPOs must be the initially active status filter")
+    if 'class="ipo-allotment-check"' not in html:
+        fail("IPO cards are missing the allotment-check action")
+
     # Parse every inline script and the account module with Node, without executing them.
     scripts = re.findall(r"<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>", html, flags=re.I)
     for i, script in enumerate(scripts):
