@@ -86,7 +86,7 @@ function indiaToday(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kol
 function ipoBoard(x){const t=[x.type,x.sub_type].filter(Boolean).join(" ").toLowerCase();return /sme|small\s*&?\s*medium|small\s+and\s+medium/.test(t)?"sme":"mainboard"}
 function category(x){const s=String(x.status||"").toLowerCase();if(x.is_listed===true||has(x.listing_price))return "listed";if(s==="upcoming"||s==="open")return s;if(s==="closed"&&has(x.allotment_date)&&String(x.allotment_date).slice(0,10)<=indiaToday())return "allotted";return s==="closed"?"closed":s}
 function render(){
- const q=$("#search").value.trim().toLowerCase(),type=$("#type").value,sort=$("#sort").value;
+ const q=$("#search").value.trim().toLowerCase(),sort=$("#sort").value;
  let shown=rows.filter(x=>(filter==="all"||category(x)===filter)&&(boardFilter==="all"||ipoBoard(x)===boardFilter)&&[x.name,x.display_name,x.sector,x.industry,x.type,x.sub_type].join(" ").toLowerCase().includes(q));
  shown.sort((a,b)=>sort==="name"?String(a.display_name||a.name).localeCompare(String(b.display_name||b.name)):sort==="gmp"?(Number(b.gmp?.price)||-Infinity)-(Number(a.gmp?.price)||-Infinity):String(a.open_date||"9999").localeCompare(String(b.open_date||"9999")));
  $("#upcoming-count").textContent=rows.filter(x=>String(x.status).toLowerCase()==="upcoming").length;
