@@ -54,6 +54,8 @@ function normalizeIpoName(value){
   .replace(/\b(?:ipo|limited|ltd|public|private|pvt|company|co)\b/g," ")
   .replace(/[^a-z0-9]/g,"");
 }
+function registrarAction(registrar){return {"KFintech":"check-kfintech","MUFG Intime":"check-mufg","Skyline":"check-skyline","Purva":"check-purva","Maashitla":"check-maashitla"}[registrar]||null;}
+function registrarPortal(registrar){return {"Bigshare":"https://ipo.bigshareonline.com/IPO_Status.html","Cameo":"https://ipostatus3.cameoindia.com/","MAS Services":"https://www.masserv.com/"}[registrar]||"";}
 function findRegistrarIssue(name){
  const target=normalizeIpoName(name);
  if(!target)return null;
@@ -130,7 +132,7 @@ $("#allotment-check").addEventListener("click",async()=>{
  if(!confirm("Send the selected saved PAN to "+registrar+" now to check "+selectedIpo+"? This will only check this selected PAN and IPO."))return;
  button.disabled=true;button.textContent="Checking securely…";result.hidden=true;
  try{
-  const data=await vault({action:registrar==="MUFG Intime"?"check-mufg":"check-kfintech",panCardId,ipoName:selectedIpo});
+  const data=await vault({action:registrarAction(registrar),panCardId,ipoName:selectedIpo});
   result.dataset.state=data.status==="allotted"?"success":data.status==="not_allotted"?"warning":data.status==="lookup_failed"?"error":"success";
   const statusText={allotted:"SHARES ALLOTTED",not_allotted:"NOT ALLOTTED",not_applied:"NO APPLICATION FOUND",lookup_failed:"COULD NOT VERIFY"}[data.status]||"STATUS UNAVAILABLE";
   result.replaceChildren();
@@ -214,7 +216,15 @@ document.addEventListener("click",async event=>{
  const ipoName=button.dataset.ipoName||"";
  const issue=findRegistrarIssue(ipoName);
  if(!issue){
-  showPanelMessage("Automatic lookup is not currently available for this IPO. It was not found in the live KFintech or MUFG registrar lists. No allotment result was assumed.");
+  showPanelMessage("This IPO is not currently present in the live lists from KFintech, MUFG, Skyline, Purva or Maashitla. The registrar may not have published its result yet, or this IPO may use another registrar. No result was assumed.");
+  return;
+ }
+ const action=registrarAction(issue.registrar);
+ if(!action){
+  panel.replaceChildren();panel.hidden=false;
+  const p=document.createElement("p");p.className="ipo-check-progress";p.textContent=issue.registrar+" is identified for this IPO, but its portal requires manual verification. IPO Radar will not bypass CAPTCHA or guess the result.";panel.append(p);
+  const url=registrarPortal(issue.registrar);
+  if(url){const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.textContent="Open official "+issue.registrar+" allotment portal";panel.append(a);}
   return;
  }
  const eligible=savedPanCards.filter(card=>card.owner_consent===true);
@@ -234,7 +244,7 @@ document.addEventListener("click",async event=>{
    const progress=document.createElement("p");progress.className="ipo-check-progress";progress.textContent="Checking "+(i+1)+" of "+eligible.length+" · "+saved.label+"…";panel.append(progress);
    await wait(5200);
    try{
-    const data=await vault({action:issue.registrar==="MUFG Intime"?"check-mufg":"check-kfintech",panCardId:saved.id,ipoName:issue.name});
+    const data=await vault({action,panCardId:saved.id,ipoName:issue.name});
     progress.remove();appendAllotmentResult(panel,data,saved);
     if(data.status==="lookup_failed")failed++;else verifiedResults++;
    }catch(error){failed++;progress.textContent=saved.label+" · Could not verify: "+(error.message||"Registrar lookup failed.");}
