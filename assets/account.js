@@ -57,8 +57,14 @@ function normalizeIpoName(value){
 function findRegistrarIssue(name){
  const target=normalizeIpoName(name);
  if(!target)return null;
- const matches=registrarIssues.filter(x=>normalizeIpoName(x.name)===target);
- return matches.length===1?matches[0]:null;
+ const exact=registrarIssues.filter(x=>normalizeIpoName(x.name)===target);
+ if(exact.length===1)return exact[0];
+ if(exact.length>1)return null;
+ const close=registrarIssues.filter(x=>{
+  const candidate=normalizeIpoName(x.name);
+  return candidate.length>=6&&target.length>=6&&(candidate.includes(target)||target.includes(candidate));
+ });
+ return close.length===1?close[0]:null;
 }
 function updateAllotmentButton(){
  const button=$("#allotment-check"),ipo=$("#allotment-ipo"),pan=$("#allotment-pan");
