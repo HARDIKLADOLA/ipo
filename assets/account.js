@@ -104,12 +104,25 @@ function updateAllotmentButton(){
  const button=$("#allotment-check"),ipo=$("#allotment-ipo"),pan=$("#allotment-pan");
  if(button)button.disabled=!session||!ipo?.value||!pan?.value;
 }
+let registrarLoadPromise=null;
+async function loadRegistrarDirectory(){
+ if(!registrarLoadPromise){
+  registrarLoadPromise=(async()=>{
+   const {data,error}=await supabase.functions.invoke("pan-vault",{body:{action:"registrar-list"}});
+   if(error)throw new Error(error.message||"Registrar directory unavailable.");
+   if(data?.error)throw new Error(data.error);
+   registrarIssues=Array.isArray(data?.issues)?data.issues:[];
+   window.dispatchEvent(new CustomEvent("ipo-registrars-updated",{detail:{issues:registrarIssues,sources:data?.sources||{},loaded:true}}));
+   return data;
+  })();
+ }
+ return registrarLoadPromise;
+}
 async function loadKfintechIssues(){
  const select=$("#allotment-ipo"); if(!select||!session)return;
  select.disabled=true;select.replaceChildren();const loading=document.createElement("option");loading.textContent="Loading supported IPOs…";select.append(loading);
  try{
-  const data=await vault({action:"registrar-list"});
-  registrarIssues=data.issues||[];
+  const data=await loadRegistrarDirectory();
   select.replaceChildren();
   const first=document.createElement("option");first.value="";first.textContent=registrarIssues.length?"Choose an IPO":"No supported registrar IPOs currently listed";select.append(first);
   for(const issue of registrarIssues){const o=document.createElement("option");o.value=issue.registrar+"::"+issue.name;o.textContent=issue.name+" · "+issue.registrar;select.append(o);}
@@ -291,5 +304,6 @@ document.addEventListener("click",async event=>{
  }finally{button.disabled=false;button.textContent=original;}
 });
 
+loadRegistrarDirectory().catch(error=>{window.dispatchEvent(new CustomEvent("ipo-registrars-updated",{detail:{issues:[],sources:{},loaded:false,error:error.message}}));});
 supabase.auth.onAuthStateChange((_event,next)=>{queueMicrotask(()=>sync(next));});
 const {data:initial}=await supabase.auth.getSession();await sync(initial.session);
