@@ -245,6 +245,42 @@ header{background:color-mix(in srgb,var(--bg) 62%,transparent);backdrop-filter:b
 .tool-links a,.source-link{background:color-mix(in srgb,var(--surface2) 82%,transparent);backdrop-filter:blur(14px)}
 @media(max-width:760px){.ipo:before{width:145px;height:120px;right:-45px;top:-58px}}
 
+
+/* Make GMP intensity visibly different at a glance */
+.ipo{
+ background:
+  linear-gradient(118deg,
+   color-mix(in srgb,var(--gmp-tone,var(--accent)) var(--gmp-wash,9%),var(--surface)) 0%,
+   color-mix(in srgb,var(--gmp-tone,var(--accent)) calc(var(--gmp-wash,9%)*.72),var(--surface)) 48%,
+   var(--surface) 100%)!important;
+ border-color:color-mix(in srgb,var(--gmp-tone,var(--accent)) var(--gmp-border,22%),var(--line))!important;
+ box-shadow:
+  inset 4px 0 0 color-mix(in srgb,var(--gmp-tone,var(--accent)) var(--gmp-edge,28%),transparent),
+  inset 0 1px 0 rgba(255,255,255,.55),
+  0 7px 22px rgba(35,53,87,.055)!important
+}
+.ipo:before{
+ content:"";position:absolute;z-index:-1;right:-38px;top:-70px;
+ width:220px;height:190px;border-radius:50%;
+ background:color-mix(in srgb,var(--gmp-tone,var(--accent)) calc(var(--gmp-wash,9%)*2.1),transparent);
+ filter:blur(25px);opacity:.95;pointer-events:none
+}
+.ipo[data-gmp="positive"]{--gmp-tone:#159b70}
+.ipo[data-gmp="negative"]{--gmp-tone:#dc5266}
+.ipo[data-gmp="neutral"]{--gmp-tone:#8996aa}
+.ipo[data-gmp="unknown"]{--gmp-tone:#8996aa}
+[data-theme=dark] .ipo{
+ background:
+  linear-gradient(118deg,
+   color-mix(in srgb,var(--gmp-tone,var(--accent)) calc(var(--gmp-wash,9%)*1.05),var(--surface)) 0%,
+   color-mix(in srgb,var(--gmp-tone,var(--accent)) calc(var(--gmp-wash,9%)*.72),var(--surface)) 55%,
+   var(--surface) 100%)!important;
+ border-color:color-mix(in srgb,var(--gmp-tone,var(--accent)) calc(var(--gmp-border,22%)*.9),var(--line))!important
+}
+[data-theme=dark] .ipo:before{opacity:.78}
+.ipo:hover{filter:saturate(1.08);transform:translateY(-3px)}
+@media(max-width:760px){.ipo:before{width:165px;height:145px;right:-35px;top:-52px}}
+
 </style>
 </head>
 <body>
@@ -292,7 +328,7 @@ function details(x){
  return group("Company & classification",general)+group("Important dates",dates)+group("Issue & investment",pricing)+group("Grey market premium",premium)+group("Subscription & performance",performance);
 }
 function card(x){
- const g=x.gmp||{},normalizedCategory=category(x),displayStatus=({upcoming:"Upcoming",open:"Open",allotted:"Allotted",listed:"Listed",closed:"Closed"})[normalizedCategory]||"Status unavailable",s=normalizedCategory,gmp=has(g.price)&&Number.isFinite(Number(g.price))?Number(g.price):null,gmpPctValue=has(g.percentage)&&Number.isFinite(Number(g.percentage))?Number(g.percentage):null,gmpDirection=gmpPctValue===null?"unknown":gmpPctValue>0?"positive":gmpPctValue<0?"negative":"neutral",gmpStrength=gmpPctValue===null?0:Math.min(Math.abs(gmpPctValue)/50,1),gmpWash=(2+gmpStrength*14).toFixed(1)+"%",gmpBorder=(8+gmpStrength*28).toFixed(1)+"%",gmpEdge=(12+gmpStrength*55).toFixed(1)+"%",cardStyle=' style="--gmp-wash:'+gmpWash+';--gmp-border:'+gmpBorder+';--gmp-edge:'+gmpEdge+'"';
+ const g=x.gmp||{},normalizedCategory=category(x),displayStatus=({upcoming:"Upcoming",open:"Open",allotted:"Allotted",listed:"Listed",closed:"Closed"})[normalizedCategory]||"Status unavailable",s=normalizedCategory,gmp=has(g.price)&&Number.isFinite(Number(g.price))?Number(g.price):null,gmpPctValue=has(g.percentage)&&Number.isFinite(Number(g.percentage))?Number(g.percentage):null,gmpDirection=gmpPctValue===null?"unknown":gmpPctValue>0?"positive":gmpPctValue<0?"negative":"neutral",gmpStrength=gmpPctValue===null?0:Math.min(Math.sqrt(Math.abs(gmpPctValue)/100),1),gmpWash=(9+gmpStrength*31).toFixed(1)+"%",gmpBorder=(22+gmpStrength*58).toFixed(1)+"%",gmpEdge=(28+gmpStrength*72).toFixed(1)+"%",cardStyle=' style="--gmp-wash:'+gmpWash+';--gmp-border:'+gmpBorder+';--gmp-edge:'+gmpEdge+'"';
  const logo=has(x.logo)?'<img class="company-logo" src="'+esc(x.logo)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<div class="company-logo"></div>';
  const gmpText=gmp===null?"Not available":gmp===0?money(0):(gmp<0?"−":"+")+money(Math.abs(gmp));
  const gmpPct=has(g.percentage)?' <span class="gmp-percent ' +(Number(g.percentage)>0?"positive":Number(g.percentage)<0?"negative":"neutral")+'">'+esc(g.percentage)+'%</span>':"";
