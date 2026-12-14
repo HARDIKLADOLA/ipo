@@ -54,7 +54,7 @@ function normalizeIpoName(value){
   .replace(/\b(?:ipo|limited|ltd|public|private|pvt|company|co)\b/g," ")
   .replace(/[^a-z0-9]/g,"");
 }
-function registrarAction(registrar){return {"KFintech":"check-kfintech","MUFG Intime":"check-mufg","Skyline":"check-skyline","Purva":"check-purva","Maashitla":"check-maashitla"}[registrar]||null;}
+function registrarAction(registrar){return {"KFintech":"check-kfintech","MUFG Intime":"check-mufg","Skyline":"check-skyline","Purva":"check-purva","Maashitla":"check-maashitla","Bigshare":"check-bigshare"}[registrar]||null;}
 const registrarDirectory=[
  ["KFintech","https://ipostatus.kfintech.com/"],
  ["MUFG Intime","https://in.mpms.mufg.com/Initial_Offer/public-issues.html"],
