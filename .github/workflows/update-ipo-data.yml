@@ -2,13 +2,8 @@ name: Update IPO data
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/update-ipo-data.yml'
-      - 'scripts/fetch_ipo_data.py'
   schedule:
-    # Six refreshes daily at 09:30, 11:30, 13:30, 15:30, 17:30 and 19:30 IST.
+    # Six scheduled refreshes daily; reserve four API calls for manual recovery/testing.
     # GitHub Actions cron uses UTC; scheduled runs can be delayed slightly.
     - cron: "0 4,6,8,10,12,14 * * *"
 
