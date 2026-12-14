@@ -125,7 +125,8 @@ function render(){
  cats.forEach(k=>{const el=$(`[data-count="${k}"]`);if(el){const count=scopedRows.filter(x=>category(x)===k).length;el.textContent=count;const tab=el.closest("[data-filter]");if(tab)tab.hidden=(k==="closed"&&count===0)}});
  const allCount=$('[data-count="all"]');if(allCount)allCount.textContent=scopedRows.length;
  $("#ipo-list").innerHTML=shown.map(card).join("");
- $("#empty").style.display=shown.length?"none":"block";\n if(!shown.length&&filter==="allotted"){$("#empty").innerHTML="<strong>No confirmed allotments in this data feed</strong><span>IPO Guru currently does not provide a confirmed allotment result for these issues. An allotment date passing does not mean allotment is confirmed.</span>";}else if(!shown.length){$("#empty").innerHTML="<strong>No IPOs found</strong><span>Try a different search or filter.</span>";}
+ $("#empty").style.display=shown.length?"none":"block";
+ if(!shown.length&&filter==="allotted"){$("#empty").innerHTML="<strong>No confirmed allotments in this data feed</strong><span>IPO Guru currently does not provide a confirmed allotment result for these issues. An allotment date passing does not mean allotment is confirmed.</span>";}else if(!shown.length){$("#empty").innerHTML="<strong>No IPOs found</strong><span>Try a different search or filter.</span>";}
 }
 $$("[data-filter]").forEach(b=>b.addEventListener("click",()=>{$$("[data-filter]").forEach(x=>x.classList.remove("active"));b.classList.add("active");filter=b.dataset.filter;render()}));
 $$("[data-board]").forEach(b=>b.addEventListener("click",()=>{$$("[data-board]").forEach(x=>x.classList.remove("active"));b.classList.add("active");boardFilter=b.dataset.board;render()}));
