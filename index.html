@@ -477,6 +477,29 @@ footer{line-height:1.6}
  .detail-body{animation:none}
 }
 
+
+/* A little more life: restrained colour accents, still clean and Apple-like */
+:root{--accent:#5576c9;--accent-soft:rgba(85,118,201,.10);--surface2:#f0f2f7}
+[data-theme=dark]{--accent:#9bb5ff;--accent-soft:rgba(126,157,239,.13);--surface2:#252a34}
+.mark{background:linear-gradient(145deg,#587bd5,#8299e6)!important;color:white!important;box-shadow:0 3px 10px rgba(85,118,201,.20)!important}
+[data-theme=dark] .mark{background:linear-gradient(145deg,#5475c9,#7893e8)!important;color:white!important}
+.board-tab.active,.tab.active{color:var(--accent)!important;background:var(--surface)!important;border-color:color-mix(in srgb,var(--accent) 18%,var(--line))!important;box-shadow:0 2px 7px rgba(60,85,145,.08)!important}
+.card-tag.board{color:var(--accent)!important;background:var(--accent-soft)!important;border-color:color-mix(in srgb,var(--accent) 16%,var(--line))!important}
+.card-tag.sector{color:#328b78!important;background:rgba(50,139,120,.085)!important;border-color:rgba(50,139,120,.15)!important}
+.status.open,.status.listed,.status.allotted{color:#258565!important;background:rgba(37,151,112,.09)!important;border-color:rgba(37,151,112,.16)!important}
+.status.upcoming{color:#5978bf!important;background:rgba(89,120,191,.085)!important;border-color:rgba(89,120,191,.15)!important}
+.gmp-percent.positive{color:#16845e;background:rgba(22,132,94,.13)}
+.gmp-percent.negative{color:#c04e5c;background:rgba(192,78,92,.13)}
+.ipo[data-gmp="positive"]{--gmp-tone:#25a77b}
+.ipo[data-gmp="negative"]{--gmp-tone:#d65e70}
+.ipo[data-gmp="neutral"],.ipo[data-gmp="unknown"]{--gmp-tone:#8797b3}
+.ipo{
+ background:linear-gradient(112deg,color-mix(in srgb,var(--gmp-tone,var(--surface)) calc(var(--gmp-wash,1.5%)*1.45),var(--surface)),var(--surface) 80%)!important;
+}
+[data-theme=dark] .ipo{background:linear-gradient(112deg,color-mix(in srgb,var(--gmp-tone,var(--surface)) calc(var(--gmp-wash,1.5%)*1.2),var(--surface)),var(--surface) 82%)!important}
+.source-link,.tool-links a{transition:transform .16s ease,background .16s ease,border-color .16s ease}
+.source-link:hover,.tool-links a:hover{transform:translateY(-1px)}
+
 </style>
 </head>
 <body>
