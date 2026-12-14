@@ -291,9 +291,6 @@ loadIpoFeed().then(data=>{
  }else if(dataUpdatedAt.getTime()>Date.now()+5*60*1000){
   warning.innerHTML="<strong>Invalid update time.</strong> The data timestamp is unexpectedly in the future.";
   warning.classList.add("visible");
- }else if(Date.now()-dataUpdatedAt.getTime()>3*60*60*1000){
-  warning.innerHTML="<strong>Data may be out of date.</strong> The last successful refresh was more than 3 hours ago. Check the source before relying on these details.";
-  warning.classList.add("visible");
  }else{warning.classList.remove("visible");warning.textContent="";}
  render();
 }).catch(error=>{
