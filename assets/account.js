@@ -24,7 +24,9 @@ async function vault(body) {
 }
 function renderCards(cards) {
  cardsList.replaceChildren();
- if(!cards.length){const p=document.createElement("p");p.className="pan-empty";p.textContent="No PAN cards saved yet.";cardsList.append(p);return;}
+ const panSelect=$("#allotment-pan");
+ if(panSelect){panSelect.replaceChildren();const first=document.createElement("option");first.value="";first.textContent=cards.length?"Choose a saved PAN":"No saved PAN cards";panSelect.append(first);for(const card of cards){const option=document.createElement("option");option.value=card.id;option.textContent=card.label+" · ••••"+card.pan_last4;panSelect.append(option);}panSelect.disabled=!cards.length;}
+ if(!cards.length){const p=document.createElement("p");p.className="pan-empty";p.textContent="No PAN cards saved yet.";cardsList.append(p);updateAllotmentButton();return;}
  for(const card of cards){
   const item=document.createElement("div");item.className="pan-card-row";
   const copy=document.createElement("div"),label=document.createElement("strong"),masked=document.createElement("span");
@@ -36,8 +38,8 @@ function renderCards(cards) {
 }
 async function loadCards(){if(!session)return;cardsList.textContent="Loading your private PAN cards…";try{const data=await vault({action:"list"});renderCards(data.cards||[]);if(!encryptionSelfTestPassed){const test=await vault({action:"self-test"});if(test?.self_test!=="passed"||test?.stored!==false)throw new Error("Encryption self-test did not return the expected result.");encryptionSelfTestPassed=true;notice("Security check passed. Encryption keys are working; no PAN was saved.");}}catch(e){cardsList.textContent=cardsList.textContent==="Loading your private PAN cards…"?"":cardsList.textContent;notice("Security check: "+e.message,true);}}
 function updateAllotmentButton(){
- const button=$("#allotment-check"),ipo=$("#allotment-ipo");
- if(button)button.disabled=!session||!ipo?.value;
+ const button=$("#allotment-check"),ipo=$("#allotment-ipo"),pan=$("#allotment-pan");
+ if(button)button.disabled=!session||!ipo?.value||!pan?.value;
 }
 async function loadKfintechIssues(){
  const select=$("#allotment-ipo"); if(!select||!session)return;
@@ -56,7 +58,7 @@ async function sync(next){
  $("#account-trigger").textContent=signed?"My account":"Sign in";
  authView.hidden=signed;userView.hidden=!signed;
  if(signed){$("#account-email").textContent=next.user.email||"Signed in";await loadCards();await loadKfintechIssues();}
- else{cardsList.replaceChildren();const el=$("#allotment-ipo");if(el){el.replaceChildren();const o=document.createElement("option");o.value="";o.textContent="Sign in to load IPOs";el.append(o);el.disabled=true;}updateAllotmentButton();}
+ else{cardsList.replaceChildren();const el=$("#allotment-ipo");if(el){el.replaceChildren();const o=document.createElement("option");o.value="";o.textContent="Sign in to load IPOs";el.append(o);el.disabled=true;}const pan=$("#allotment-pan");if(pan){pan.replaceChildren();const p=document.createElement("option");p.value="";p.textContent="Sign in to load saved PANs";pan.append(p);pan.disabled=true;}updateAllotmentButton();}
 }
 $("#account-trigger").addEventListener("click",async()=>{modal.hidden=false;document.body.classList.add("account-open");const {data}=await supabase.auth.getSession();await sync(data.session);});
 function close(){modal.hidden=true;document.body.classList.remove("account-open");notice("");}
@@ -73,15 +75,26 @@ panForm.addEventListener("submit",async e=>{e.preventDefault();if(!session)retur
 $("#account-signout").addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();if(error)return notice(error.message,true);await sync(null);notice("Signed out.");});
 
 $("#allotment-ipo").addEventListener("change",updateAllotmentButton);
-$("#allotment-check").addEventListener("click",()=>{
- const ipoName=$("#allotment-ipo").value;
+$("#allotment-pan").addEventListener("change",updateAllotmentButton);
+$("#allotment-check").addEventListener("click",async()=>{
+ const ipoName=$("#allotment-ipo").value,panCardId=$("#allotment-pan").value,button=$("#allotment-check"),result=$("#allotment-result");
  if(!session){notice("Please sign in first.",true);return;}
- if(!ipoName)return;
- const result=$("#allotment-result");
- result.dataset.state="success";
- result.textContent="Opening KFintech for "+ipoName+". Select the IPO, choose PAN, complete the CAPTCHA and submit on the official site.";
- result.hidden=false;
- window.open("https://ipostatus.kfintech.com/","_blank","noopener,noreferrer");
+ if(!ipoName||!panCardId)return;
+ if(!confirm("Send the selected saved PAN to KFintech now to check "+ipoName+"? This will only check this selected PAN and IPO."))return;
+ button.disabled=true;button.textContent="Checking securely…";result.hidden=true;
+ try{
+  const data=await vault({action:"check-kfintech",panCardId,ipoName});
+  result.dataset.state=data.status==="allotted"?"success":data.status==="lookup_failed"?"error":"success";
+  const statusText={allotted:"Shares allotted",not_allotted:"No shares allotted",not_applied:"No application found",lookup_failed:"Could not verify"}[data.status]||"Status unavailable";
+  result.replaceChildren();
+  const heading=document.createElement("strong");heading.textContent=statusText;
+  const detail=document.createElement("div");detail.textContent=data.message||"KFintech returned a result.";
+  const meta=document.createElement("small");meta.textContent=(data.ipo||ipoName)+" · PAN ending "+(data.pan_last4||"••••")+" · "+new Date(data.checked_at||Date.now()).toLocaleString("en-IN");
+  result.append(heading,detail,meta);
+  if(data.shares_allotted!==null&&data.shares_allotted!==undefined){const shares=document.createElement("div");shares.textContent="Shares allotted: "+data.shares_allotted;result.append(shares);}
+  result.hidden=false;
+ }catch(e){result.dataset.state="error";result.textContent=e.message||"Allotment check failed. Try again later.";result.hidden=false;}
+ finally{button.textContent="Check allotment";updateAllotmentButton();}
 });
 supabase.auth.onAuthStateChange((_event,next)=>{queueMicrotask(()=>sync(next));});
 const {data:initial}=await supabase.auth.getSession();await sync(initial.session);
