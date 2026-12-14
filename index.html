@@ -360,6 +360,7 @@ function detectIpoRegistrar(name){
  const close=registrarDirectoryIssues.filter(x=>{const candidate=normalizeRegistrarIpo(x.name);return candidate.length>=6&&target.length>=6&&(candidate.includes(target)||target.includes(candidate))});
  return close.length===1?close[0]:close.length>1?{ambiguous:true}:null;
 }
+window.addEventListener("ipo-account-ready",()=>{if(rows.length)window.dispatchEvent(new CustomEvent("ipo-data-loaded",{detail:{names:rows.map(x=>x.name||x.display_name).filter(Boolean)}}));});
 window.addEventListener("ipo-offer-documents-updated",event=>{
  const detail=event.detail||{};officialDocumentRegistrars=detail.documents||{};officialDocumentDetectionLoaded=detail.loaded===true;
  if(rows.length)render();
