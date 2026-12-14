@@ -146,6 +146,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,su
  .mobile-menu a{display:block!important;padding:11px 12px;border-radius:10px;color:var(--ink);font-size:13px;text-decoration:none}
  .mobile-menu a:active{background:var(--surface2)}
 }
+.compact-ipo .compact-board-tag{display:inline-flex;width:max-content;margin-top:5px;padding:3px 7px;border-radius:6px;font-size:8px;font-weight:750;letter-spacing:.075em;line-height:1.25}.compact-ipo .compact-board-tag.board{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 25%,var(--line));color:var(--accent)}
 </style>
 </head>
 <body>
@@ -204,6 +205,8 @@ function card(x){
  const style=' style="--gmp-wash:'+(1.8+strength*9.2).toFixed(1)+'%;--gmp-border:'+(10+strength*34).toFixed(1)+'%;--gmp-edge:'+(20+strength*80).toFixed(1)+'%"';
  const logo=has(x.logo)?'<img class="company-logo" src="'+esc(x.logo)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<div class="company-logo"></div>';
  const company=esc(x.display_name||x.name||"IPO");
+ const board=ipoBoard(x);
+ const boardTag=board==="mainboard"||board==="sme"?'<span class="card-tag board compact-board-tag">'+(board==="mainboard"?"MAINBOARD":"SME")+'</span>':"";
  const secondary=has(x.name)&&String(x.name).toLowerCase()!==String(x.display_name||"").toLowerCase()?'<div class="company-subtitle">'+esc(x.name)+'</div>':"";
  const datePart=(v)=>{if(!has(v))return null;const d=new Date(v+"T00:00:00");return Number.isNaN(d.getTime())?null:{weekday:d.toLocaleDateString("en-IN",{weekday:"short"}),day:d.toLocaleDateString("en-IN",{day:"numeric"}),month:d.toLocaleDateString("en-IN",{month:"short"}),year:d.toLocaleDateString("en-IN",{year:"numeric"})}};
  const a=datePart(x.open_date),b=datePart(x.close_date);
@@ -225,7 +228,7 @@ function card(x){
  const regularStats='<div class="compact-stats"><div class="compact-stat"><span>Price range</span><strong>'+esc(price)+'</strong></div><div class="compact-stat"><span>GMP</span><strong class="compact-gmp '+direction+'">'+esc(gmpValue)+' '+gmpPercent+'</strong></div><div class="compact-stat"><span>Subscription</span><strong>'+esc(subscription)+'</strong></div></div>';
  const cardStats=["allotted","listed","closed"].includes(statusKey)?completedStats:regularStats;
  const sourceUrl=safeExternalUrl(x.web_url),sourceLink=sourceUrl?'<a class="source-link" href="'+esc(sourceUrl)+'" target="_blank" rel="noopener noreferrer">IPO source details ↗</a>':"";
- return '<article class="ipo compact-ipo" data-status="'+esc(statusKey)+'" data-gmp="'+direction+'"'+style+'><div class="compact-ipo-top"><div class="compact-company">'+logo+'<div class="compact-company-copy"><div class="company-name">'+company+'</div>'+secondary+'<div class="compact-dates">'+esc(dateText)+'</div></div></div><span class="status '+esc(statusKey)+'">'+esc(displayStatus)+'</span></div>'+cardStats+'<details class="details"><summary>View all IPO details</summary><div class="detail-body">'+details(x)+sourceLink+'</div></details></article>';
+ return '<article class="ipo compact-ipo" data-status="'+esc(statusKey)+'" data-gmp="'+direction+'"'+style+'><div class="compact-ipo-top"><div class="compact-company">'+logo+'<div class="compact-company-copy"><div class="company-name">'+company+'</div>'+boardTag+secondary+'<div class="compact-dates">'+esc(dateText)+'</div></div></div><span class="status '+esc(statusKey)+'">'+esc(displayStatus)+'</span></div>'+cardStats+'<details class="details"><summary>View all IPO details</summary><div class="detail-body">'+details(x)+sourceLink+'</div></details></article>';
 }
 function indiaToday(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
 function ipoBoard(x){const t=[x.type,x.sub_type].filter(Boolean).join(" ").toLowerCase();if(/sme|small\s*&?\s*medium|small\s+and\s+medium/.test(t))return "sme";if(/mainboard|main board|regular issue/.test(t))return "mainboard";return "unknown"}
