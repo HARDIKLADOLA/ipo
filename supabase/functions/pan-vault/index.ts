@@ -305,7 +305,7 @@ async function sebiOfferDocumentRegistrar(companyName:string,listingHtml?:string
  return {status:"document_unreadable",source:"SEBI",filing_url:unique[0].url,checked_at:new Date().toISOString()};
 }
 async function officialDocumentRegistrarBatch(names:unknown[]){
- const list=[...new Set(names.map(x=>String(x||"").trim()).filter(x=>x.length>2))].slice(0,40);
+ const list=[...new Set(names.map(x=>String(x||"").trim()).filter(x=>x.length>2))].slice(0,200);
  const results:Record<string,any>={};
  const listingUrl="https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&smid=0&ssid=15";
  let listingHtml="";
@@ -336,7 +336,7 @@ Deno.serve(async req => {
     if (body.action === "official-document-registrars") {
       const names=Array.isArray(body.names)?body.names:[];
       if(!names.length)return reply({documents:{}});
-      if(names.length>40)return reply({error:"A maximum of 40 IPO names can be checked at once."},400);
+      if(names.length>200)return reply({error:"A maximum of 200 IPO names can be checked at once."},400);
       const documents=await officialDocumentRegistrarBatch(names);
       return reply({documents,source:"SEBI"});
     }
