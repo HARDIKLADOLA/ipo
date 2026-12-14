@@ -109,37 +109,15 @@ def main():
         },
     )
 
-    # Retry temporary network/rate-limit/server failures. Never retry authentication
-    # or validation failures as they require a configuration or data correction.
-    payload = None
-    last_error = None
-    for attempt in range(1, 4):
-        try:
-            with urlopen(request, timeout=45) as response:
-                payload = json.loads(response.read().decode("utf-8"))
-            break
-        except HTTPError as error:
-            if error.code not in (408, 425, 429, 500, 502, 503, 504):
-                fail(f"IPO Guru API returned HTTP {error.code}. Check IPOGURU_API_KEY and API access. Existing data was preserved.")
-            last_error = error
-            if attempt < 3:
-                retry_after = error.headers.get("Retry-After", "")
-                try:
-                    delay = min(max(int(retry_after), 2), 30)
-                except (TypeError, ValueError):
-                    delay = 2 * attempt
-                import time
-                time.sleep(delay)
-        except (URLError, TimeoutError) as error:
-            last_error = error
-            if attempt < 3:
-                import time
-                time.sleep(2 * attempt)
-        except (UnicodeDecodeError, json.JSONDecodeError) as error:
-            fail(f"IPO Guru returned invalid JSON: {error}. Existing data was preserved.")
-
-    if payload is None:
-        fail(f"IPO Guru could not be reached after 3 attempts: {last_error}. Existing data was preserved.")
+    try:
+        with urlopen(request, timeout=45) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except HTTPError as error:
+        fail(f"IPO Guru API returned HTTP {error.code}. Existing data was preserved; check API quota and key.")
+    except (URLError, TimeoutError) as error:
+        fail(f"Could not reach IPO Guru API: {error}. Existing data was preserved.")
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        fail(f"IPO Guru returned invalid JSON: {error}. Existing data was preserved.")
 
     if not isinstance(payload, dict) or payload.get("success") is not True:
         fail("Unexpected IPO Guru API response. Existing data was preserved.")
