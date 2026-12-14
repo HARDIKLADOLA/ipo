@@ -244,6 +244,11 @@ function render(){
  let shown=rows.filter(x=>((filter==="all")||(filter==="completed"?["allotted","listed","closed"].includes(category(x)):category(x)===filter))&&(boardFilter==="all"||ipoBoard(x)===boardFilter)&&[x.name,x.display_name,x.sector,x.industry,x.type,x.sub_type].filter(Boolean).join(" ").toLowerCase().includes(q));
  shown.sort((a,b)=>{
   if(sort==="name")return String(a.display_name||a.name||"").localeCompare(String(b.display_name||b.name||""));
+  if(sort==="gmp-percent"||sort==="current-price"){
+   const av=sort==="gmp-percent"?(has(a.gmp?.percentage)&&Number.isFinite(Number(a.gmp.percentage))?Number(a.gmp.percentage):null):(has(a.cmp)&&Number.isFinite(Number(a.cmp))?Number(a.cmp):null);
+   const bv=sort==="gmp-percent"?(has(b.gmp?.percentage)&&Number.isFinite(Number(b.gmp.percentage))?Number(b.gmp.percentage):null):(has(b.cmp)&&Number.isFinite(Number(b.cmp))?Number(b.cmp):null);
+   if(av===null&&bv===null)return 0;if(av===null)return 1;if(bv===null)return -1;return bv-av;
+  }
   if(sort==="gmp"){
    const av=has(a.gmp?.price)&&Number.isFinite(Number(a.gmp.price))?Number(a.gmp.price):null;
    const bv=has(b.gmp?.price)&&Number.isFinite(Number(b.gmp.price))?Number(b.gmp.price):null;
