@@ -329,7 +329,7 @@ html{scroll-behavior:smooth;scroll-padding-top:22px}
 <div class="data-warning" id="data-warning" role="status"></div><div class="loading-state" id="loading-state" role="status"><span class="loading-dot"></span>Loading IPO information…</div><div class="list" id="ipo-list" aria-live="polite"></div><div class="empty" id="empty"><strong>No IPOs found</strong><span>Try a different search or filter.</span></div>
 </section>
 <section class="tools">
-<div class="tool" id="allotment"><h3>Check allotment</h3><p>Check your saved PAN against supported IPO registrars. IPOs are matched to their registrar automatically.</p>
+<div class="tool" id="allotment"><h3>Check allotment</h3><p>Select any IPO in the live feed. IPO Radar checks official SEBI offer documents and live registrar issue lists, then routes supported lookups automatically. Unconfirmed registrars are clearly marked instead of guessed.</p>
 <div class="allotment-checker">
  <div class="allotment-fields">
    <label for="allotment-pan">Saved PAN<select id="allotment-pan" disabled><option value="">Sign in to load saved PANs</option></select></label>
@@ -337,7 +337,7 @@ html{scroll-behavior:smooth;scroll-padding-top:22px}
  </div>
  <button class="allotment-action" id="allotment-check" type="button" disabled>Check allotment</button>
  <div class="allotment-result" id="allotment-result" role="status" aria-live="polite" hidden></div>
- <p class="allotment-note">When you click Check allotment, the selected saved PAN is decrypted securely on our server and sent only to the selected IPO’s registrar for this one lookup. It is never shown in the browser or stored in the URL. No CAPTCHA is bypassed.</p>
+ <p class="allotment-note">Your saved PAN is decrypted only on our server and sent to the selected registrar only when you confirm a lookup. PAN is never exposed in the browser or URL. IPOs without confirmed registrar evidence remain available for manual verification; CAPTCHA and other access controls are not bypassed.</p>
 </div>
 <div class="tool-links"><a href="https://ipostatus.kfintech.com/" target="_blank" rel="noopener">Open official KFintech portal ↗</a><a href="https://in.mpms.mufg.com/Initial_Offer/public-issues.html" target="_blank" rel="noopener">MUFG Intime ↗</a><a href="https://www.bigshareonline.com/ipo_Allotment.html" target="_blank" rel="noopener">Bigshare ↗</a><a href="https://www.bseindia.com/investors/appli_check.aspx" target="_blank" rel="noopener">BSE ↗</a></div></div>
 <div class="tool" id="about"><h3>Understand GMP</h3><p>GMP is an unofficial estimate, not a guaranteed listing price. It can change quickly and should not be the only reason to apply.</p></div>
