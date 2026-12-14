@@ -500,6 +500,25 @@ footer{line-height:1.6}
 .source-link,.tool-links a{transition:transform .16s ease,background .16s ease,border-color .16s ease}
 .source-link:hover,.tool-links a:hover{transform:translateY(-1px)}
 
+
+/* Colour policy: only GMP uses green/red; all other UI stays neutral */
+:root{--accent:#626a76;--accent-soft:rgba(95,105,118,.08);--surface2:#f1f2f4}
+[data-theme=dark]{--accent:#c2c6cc;--accent-soft:rgba(210,215,222,.08);--surface2:#25272b}
+.mark{background:#30343a!important;color:#fff!important;box-shadow:none!important}
+[data-theme=dark] .mark{background:#e6e8eb!important;color:#22252a!important}
+.board-tab.active,.tab.active{color:var(--ink)!important;background:var(--surface)!important;border-color:var(--line)!important;box-shadow:0 1px 3px rgba(0,0,0,.045)!important}
+.card-tag,.card-tag.board,.card-tag.sector{color:var(--muted)!important;background:var(--surface2)!important;border-color:var(--line)!important}
+.status,.status.open,.status.upcoming,.status.listed,.status.allotted,.status.closed{color:var(--muted)!important;background:var(--surface2)!important;border-color:var(--line)!important}
+.source-link,.tool-links a{color:var(--ink)!important}
+.ipo[data-gmp="positive"]{--gmp-tone:#23966e}
+.ipo[data-gmp="negative"]{--gmp-tone:#c95763}
+.ipo[data-gmp="neutral"],.ipo[data-gmp="unknown"]{--gmp-tone:#9aa0a8}
+.gmp-percent.positive{color:#16845e!important;background:rgba(22,132,94,.13)!important}
+.gmp-percent.negative{color:#c04e5c!important;background:rgba(192,78,92,.13)!important}
+.gmp-percent.neutral{color:var(--muted)!important;background:var(--surface2)!important}
+[data-theme=dark] .gmp-percent.positive{color:#69d7a8!important;background:rgba(105,215,168,.12)!important}
+[data-theme=dark] .gmp-percent.negative{color:#f18b96!important;background:rgba(241,139,150,.12)!important}
+
 </style>
 </head>
 <body>
