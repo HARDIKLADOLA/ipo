@@ -244,6 +244,20 @@ html{scroll-behavior:smooth;scroll-padding-top:22px}
 .google-auth-button{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:11px;margin:0 0 14px;padding:10px 14px;border:1px solid var(--line);border-radius:13px;background:var(--surface-strong);color:var(--ink);font-size:13px;font-weight:680;box-shadow:0 3px 12px rgba(30,48,79,.05);transition:transform .2s,border-color .2s}.google-auth-button:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--accent) 38%,var(--line))}.google-auth-button:disabled{opacity:.6;cursor:wait}.google-g-mark{font-family:Arial,sans-serif;font-size:19px;font-weight:800;color:#4285f4}.auth-divider{display:flex;align-items:center;gap:10px;margin:0 0 13px;color:var(--muted);font-size:10px}.auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:var(--line)}
 @media(max-width:520px){.account-trigger{padding:8px 10px;font-size:10px}.account-panel{padding:18px;border-radius:20px}.account-panel h2{font-size:19px}}
 
+
+.allotment-checker{margin-top:15px;padding:16px;border:1px solid var(--line);border-radius:15px;background:color-mix(in srgb,var(--surface2) 62%,transparent)}
+.allotment-fields{display:grid;grid-template-columns:1fr 1.4fr;gap:11px;margin:12px 0}
+.allotment-fields label{display:grid;gap:6px;color:var(--muted);font-size:11px;font-weight:650}
+.allotment-fields select{width:100%;min-width:0;height:42px;padding:0 11px;border:1px solid var(--line);border-radius:11px;background:var(--surface-strong);color:var(--ink);font:inherit;font-size:12px}
+.allotment-action{min-height:40px;padding:0 16px;border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));border-radius:11px;background:var(--accent-soft);color:var(--ink);font-size:12px;font-weight:750}
+.allotment-action:disabled{opacity:.5;cursor:not-allowed}
+.allotment-note{margin-top:10px!important;font-size:10px!important}
+.allotment-result{margin-top:12px;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:var(--surface-strong);font-size:12px;line-height:1.55}
+.allotment-result[hidden]{display:none}
+.allotment-result[data-state="success"]{border-color:rgba(22,139,99,.28)}
+.allotment-result[data-state="error"]{border-color:rgba(201,79,96,.3)}
+@media(max-width:520px){.allotment-fields{grid-template-columns:1fr}.allotment-checker{padding:13px}}
+
 </style>
 </head>
 <body>
@@ -298,7 +312,17 @@ html{scroll-behavior:smooth;scroll-padding-top:22px}
 <div class="data-warning" id="data-warning" role="status"></div><div class="loading-state" id="loading-state" role="status"><span class="loading-dot"></span>Loading IPO information…</div><div class="list" id="ipo-list" aria-live="polite"></div><div class="empty" id="empty"><strong>No IPOs found</strong><span>Try a different search or filter.</span></div>
 </section>
 <section class="tools">
-<div class="tool" id="allotment"><h3>Check allotment</h3><p>Use the official registrar or exchange website. IPO Radar never asks for your PAN or application password.</p><div class="tool-links"><a href="https://ipostatus.kfintech.com/" target="_blank" rel="noopener">KFintech ↗</a><a href="https://in.mpms.mufg.com/Initial_Offer/public-issues.html" target="_blank" rel="noopener">MUFG Intime ↗</a><a href="https://www.bigshareonline.com/ipo_Allotment.html" target="_blank" rel="noopener">Bigshare ↗</a><a href="https://www.bseindia.com/investors/appli_check.aspx" target="_blank" rel="noopener">BSE ↗</a></div></div>
+<div class="tool" id="allotment"><h3>Check allotment</h3><p>Check a KFintech IPO using a PAN already saved in your private account.</p>
+<div class="allotment-checker">
+ <div class="allotment-fields">
+  <label for="allotment-pan">Saved PAN card<select id="allotment-pan" disabled><option value="">Sign in to load saved PANs</option></select></label>
+  <label for="allotment-ipo">KFintech IPO<select id="allotment-ipo" disabled><option value="">Sign in to load IPOs</option></select></label>
+ </div>
+ <button class="allotment-action" id="allotment-check" type="button" disabled>Check allotment</button>
+ <div class="allotment-result" id="allotment-result" role="status" aria-live="polite" hidden></div>
+ <p class="allotment-note">When you press Check, the selected saved PAN is sent securely from the server to KFintech for this one lookup. No background checks are run. IPO Radar never displays or returns your full PAN.</p>
+</div>
+<div class="tool-links"><a href="https://ipostatus.kfintech.com/" target="_blank" rel="noopener">Open official KFintech portal ↗</a><a href="https://in.mpms.mufg.com/Initial_Offer/public-issues.html" target="_blank" rel="noopener">MUFG Intime ↗</a><a href="https://www.bigshareonline.com/ipo_Allotment.html" target="_blank" rel="noopener">Bigshare ↗</a><a href="https://www.bseindia.com/investors/appli_check.aspx" target="_blank" rel="noopener">BSE ↗</a></div></div>
 <div class="tool" id="about"><h3>Understand GMP</h3><p>GMP is an unofficial estimate, not a guaranteed listing price. It can change quickly and should not be the only reason to apply.</p></div>
 </section>
 </main>
