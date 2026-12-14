@@ -12,6 +12,8 @@ const cardsList = $("#saved-pan-list");
 const googleButton = $("#google-signin");
 let session = null;
 let registrarIssues = [];
+let ipoFeedNames = [];
+let officialDocumentResults = {};
 let savedPanCards = [];
 let encryptionSelfTestPassed = false;
 function notice(text, error=false) { status.textContent=text; status.dataset.state=error?"error":"success"; status.hidden=!text; }
@@ -127,30 +129,74 @@ async function loadRegistrarDirectory(){
  }
  return registrarLoadPromise;
 }
+function registrarForFeedIpo(name){
+ const target=normalizeIpoName(name);
+ const doc=Object.entries(officialDocumentResults).find(([company,result])=>normalizeIpoName(company)===target)?.[1];
+ if(doc?.status==="verified"&&doc.registrar)return {name:doc.registrar,confidence:"Official document",verified:true};
+ if(doc?.status==="ambiguous")return {name:"Needs review",confidence:"Conflicting document evidence",verified:false};
+ const match=findRegistrarIssue(name);
+ if(match?.registrar)return {name:match.registrar,confidence:"Live registrar catalogue",verified:false};
+ return {name:"Not identified",confidence:doc?.status==="not_found"?"Not announced in available SEBI filings":"Awaiting official evidence",verified:false};
+}
+function refreshAllotmentIpoOptions(){
+ const select=$("#allotment-ipo");if(!select||!session)return;
+ const names=[...new Set([...ipoFeedNames,...registrarIssues.map(x=>x.name)].filter(Boolean))];
+ const previous=select.value;
+ select.replaceChildren();
+ const first=document.createElement("option");first.value="";first.textContent=names.length?"Choose an IPO":"No IPO records available";select.append(first);
+ const groups=[
+  ["Verified from official document",[]],
+  ["Matched in registrar catalogue",[]],
+  ["Registrar not confirmed",[]]
+ ];
+ for(const name of names){
+  const detected=registrarForFeedIpo(name);
+  const option=document.createElement("option");
+  option.value=detected.name+"::"+name;
+  option.textContent=name+" · "+detected.name;
+  option.dataset.evidence=detected.confidence;
+  if(detected.verified)groups[0][1].push(option);
+  else if(detected.name!=="Not identified"&&detected.name!=="Needs review")groups[1][1].push(option);
+  else groups[2][1].push(option);
+ }
+ for(const [label,options] of groups){
+  if(!options.length)continue;
+  const group=document.createElement("optgroup");group.label=label;
+  options.sort((a,b)=>a.textContent.localeCompare(b.textContent));
+  options.forEach(option=>group.append(option));select.append(group);
+ }
+ if(previous&&[...select.options].some(option=>option.value===previous))select.value=previous;
+ select.disabled=!names.length;updateAllotmentButton();
+}
 async function loadOfficialDocumentRegistrars(names){
  const unique=[...new Set((names||[]).map(x=>String(x||"").trim()).filter(Boolean))].slice(0,200);
  if(!unique.length)return;
+ ipoFeedNames=unique;
  try{
   const {data,error}=await supabase.functions.invoke("pan-vault",{body:{action:"official-document-registrars",names:unique}});
   if(error)throw new Error(error.message||"SEBI offer-document lookup unavailable.");
   if(data?.error)throw new Error(data.error);
-  window.dispatchEvent(new CustomEvent("ipo-offer-documents-updated",{detail:{documents:data?.documents||{},loaded:true,source:"SEBI"}}));
+  officialDocumentResults=data?.documents||{};
+  window.dispatchEvent(new CustomEvent("ipo-offer-documents-updated",{detail:{documents:officialDocumentResults,loaded:true,source:"SEBI"}}));
  }catch(error){
+  officialDocumentResults={};
   window.dispatchEvent(new CustomEvent("ipo-offer-documents-updated",{detail:{documents:{},loaded:false,error:error.message||"SEBI document lookup unavailable."}}));
  }
+ refreshAllotmentIpoOptions();
 }
-window.addEventListener("ipo-data-loaded",event=>{loadOfficialDocumentRegistrars(event.detail?.names||[]);});
+window.addEventListener("ipo-data-loaded",event=>{
+ ipoFeedNames=[...new Set((event.detail?.names||[]).map(x=>String(x||"").trim()).filter(Boolean))];
+ loadOfficialDocumentRegistrars(ipoFeedNames);
+});
+window.addEventListener("ipo-registrars-updated",()=>refreshAllotmentIpoOptions());
 
 async function loadKfintechIssues(){
  const select=$("#allotment-ipo"); if(!select||!session)return;
- select.disabled=true;select.replaceChildren();const loading=document.createElement("option");loading.textContent="Loading supported IPOs…";select.append(loading);
+ select.disabled=true;select.replaceChildren();const loading=document.createElement("option");loading.textContent="Loading IPO directory…";select.append(loading);
  try{
-  const data=await loadRegistrarDirectory();
-  select.replaceChildren();
-  const first=document.createElement("option");first.value="";first.textContent=registrarIssues.length?"Choose an IPO":"No supported registrar IPOs currently listed";select.append(first);
-  for(const issue of registrarIssues){const o=document.createElement("option");o.value=issue.registrar+"::"+issue.name;o.textContent=issue.name+" · "+issue.registrar;select.append(o);}
-  select.disabled=!registrarIssues.length;updateAllotmentButton();
- }catch(e){select.replaceChildren();const o=document.createElement("option");o.value="";o.textContent="Could not load IPO list — retry";select.append(o);select.disabled=false;notice("IPO list: "+e.message,true);}
+  await loadRegistrarDirectory();
+  refreshAllotmentIpoOptions();
+ }catch(e){select.replaceChildren();const o=document.createElement("option");o.value="";o.textContent="Could not load registrar directory — retry";select.append(o);select.disabled=false;notice("IPO directory: "+e.message,true);}
 }
 let syncRevision=0;
 async function sync(next){
@@ -198,7 +244,7 @@ $("#allotment-check").addEventListener("click",async()=>{
  const [registrar,selectedIpo]=ipoName.split("::");
  if(!registrar||!selectedIpo)return;
  const action=registrarAction(registrar);
- if(!action){result.replaceChildren();result.dataset.state="warning";const message=document.createElement("div");message.textContent=registrar+" currently requires manual verification (for example, CAPTCHA). IPO Radar will not bypass it or send your PAN automatically.";result.append(message);const url=registrarPortal(registrar);if(url){const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.textContent="Open official "+registrar+" portal";result.append(a);}result.hidden=false;return;}
+ if(!action){result.replaceChildren();result.dataset.state="warning";const message=document.createElement("div");message.textContent=registrar==="Not identified"||registrar==="Needs review"?"The registrar is not confirmed from available official sources yet. No PAN lookup was attempted and no result was assumed. Check the IPO offer document or use the official registrar directory below.":registrar+" currently requires manual verification (for example, CAPTCHA). IPO Radar will not bypass it or send your PAN automatically.";result.append(message);const url=registrarPortal(registrar);if(url){const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.textContent="Open official "+registrar+" portal";result.append(a);}appendRegistrarFallbackLinks(result);result.hidden=false;return;}
  if(!confirm("Send the selected saved PAN to "+registrar+" now to check "+selectedIpo+"? This will only check this selected PAN and IPO."))return;
  button.disabled=true;button.textContent="Checking securely…";result.hidden=true;
  try{
