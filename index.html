@@ -241,6 +241,7 @@ html{scroll-behavior:smooth;scroll-padding-top:22px}
 .pan-consent{display:flex!important;grid-template-columns:16px 1fr;align-items:start;gap:8px!important;color:var(--muted);font-size:10px!important;line-height:1.45}
 .pan-consent input{width:15px;height:15px;margin:1px 0 0}
 .account-open{overflow:hidden}
+.google-auth-button{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:11px;margin:0 0 14px;padding:10px 14px;border:1px solid var(--line);border-radius:13px;background:var(--surface-strong);color:var(--ink);font-size:13px;font-weight:680;box-shadow:0 3px 12px rgba(30,48,79,.05);transition:transform .2s,border-color .2s}.google-auth-button:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--accent) 38%,var(--line))}.google-auth-button:disabled{opacity:.6;cursor:wait}.google-g-mark{font-family:Arial,sans-serif;font-size:19px;font-weight:800;color:#4285f4}.auth-divider{display:flex;align-items:center;gap:10px;margin:0 0 13px;color:var(--muted);font-size:10px}.auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:var(--line)}
 @media(max-width:520px){.account-trigger{padding:8px 10px;font-size:10px}.account-panel{padding:18px;border-radius:20px}.account-panel h2{font-size:19px}}
 
 </style>
@@ -258,6 +259,8 @@ html{scroll-behavior:smooth;scroll-padding-top:22px}
   <p class="account-sub">Sign in to manage your private PAN vault. Only your account can access its saved records.</p>
   <div class="account-status" id="account-status" role="status" hidden></div>
   <div id="account-auth">
+   <button class="google-auth-button" id="google-signin" type="button"><span class="google-g-mark" aria-hidden="true">G</span><span>Continue with Google</span></button>
+   <div class="auth-divider"><span>or continue with email</span></div>
    <div class="auth-mode"><button id="auth-mode-login" class="active" type="button">Sign in</button><button id="auth-mode-signup" type="button">Create account</button></div>
    <form id="account-login-form" class="account-form">
     <label>Email address<input id="login-email" type="email" autocomplete="email" required></label>
