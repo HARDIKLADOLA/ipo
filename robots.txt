@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hardikladola.github.io/ipo/sitemap.xml
