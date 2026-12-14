@@ -58,7 +58,7 @@ async function kfintechCatalogue() {
     const ch=source[pos];
     if(quoted){if(escaped)escaped=false;else if(ch==="\\")escaped=true;else if(ch==='"')quoted=false;continue;}
     if(ch==='"')quoted=true;else if(ch==="[")depth++;else if(ch==="]"&&--depth===0){
-     try{const parsed=JSON.parse(source.slice(start,pos+1));if(Array.isArray(parsed)){const issues=parsed.filter((x:any)=>x&&typeof x==="object"&&x.clientId&&x.name).map((x:any)=>({name:String(x.name).trim()}));if(issues.length)return issues;}}catch{}
+     try{const parsed=JSON.parse(source.slice(start,pos+1));if(Array.isArray(parsed)){const issues=parsed.filter((x:any)=>x&&typeof x==="object"&&x.clientId&&x.name).map((x:any)=>({name:String(x.name).trim(),clientId:String(x.clientId).trim()}));if(issues.length)return issues;}}catch{}
      break;
     }
    }
@@ -98,7 +98,71 @@ Deno.serve(async req => {
     }
     if (body.action === "kfintech-list") {
       const issues = await kfintechCatalogue();
-      return reply({ issues });
+      return reply({ issues: issues.map((issue: any) => ({ name: issue.name })) });
+    }
+    if (body.action === "check-kfintech") {
+      const panCardId = String(body.panCardId || "");
+      const ipoName = String(body.ipoName || "").trim();
+      if (!panCardId || !ipoName || ipoName.length > 180) return reply({ error: "Choose a saved PAN and IPO." }, 400);
+      const { data: card, error: cardError } = await admin.from("pan_cards")
+        .select("id,user_id,encrypted_pan,pan_last4,owner_consent")
+        .eq("id", panCardId).eq("user_id", userId).maybeSingle();
+      if (cardError || !card) return reply({ error: "Saved PAN not found in your account." }, 404);
+      if (card.owner_consent !== true) return reply({ error: "This PAN has no recorded owner consent." }, 403);
+      const recentSince = new Date(Date.now() - 5000).toISOString();
+      const { count: recentCount, error: rateError } = await admin.from("allotment_checks")
+        .select("id", { count: "exact", head: true }).eq("user_id", userId).gte("checked_at", recentSince);
+      if (rateError) return reply({ error: "Unable to verify the request limit. Please retry shortly." }, 503);
+      if ((recentCount || 0) > 0) return reply({ error: "Please wait a few seconds before checking another IPO." }, 429);
+      const pan = await decrypt(String(card.encrypted_pan), keyFromEnv("PAN_ENCRYPTION_KEY"));
+      if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan)) return reply({ error: "Saved PAN could not be validated." }, 500);
+      const catalogue = await kfintechCatalogue();
+      const issue = catalogue.find((x: any) => String(x.name).trim().toLowerCase() === ipoName.toLowerCase());
+      if (!issue) return reply({ error: "This IPO is no longer in KFintech's live list. Refresh and choose again." }, 409);
+      const apiUrl = "https://0uz601ms56.execute-api.ap-south-1.amazonaws.com/prod/api/query?type=pan";
+      const response = await fetch(apiUrl, {
+        method: "GET",
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36",
+          "Accept": "application/json, text/plain, */*",
+          "Accept-Language": "en-US,en;q=0.9",
+          "reqparam": pan,
+          "client_id": String(issue.clientId),
+          "Origin": "https://ipostatus.kfintech.com",
+          "Referer": "https://ipostatus.kfintech.com/"
+        },
+        signal: AbortSignal.timeout(15000)
+      });
+      if (!response.ok) return reply({ error: "KFintech lookup is temporarily unavailable (HTTP " + response.status + "). Please use the official portal." }, 502);
+      const payload = await response.json();
+      const records = payload && typeof payload === "object" ? (payload as any).data : null;
+      let status = "lookup_failed", sharesAllotted: number | null = null, message = "KFintech returned an unexpected response. No result was assumed.";
+      if (Array.isArray(records) && records.length === 0) {
+        status = "not_applied"; message = "No application was found for this PAN against this IPO.";
+      } else if (Array.isArray(records) && records.length > 0 && records[0] && typeof records[0] === "object") {
+        const record = records[0] as Record<string, unknown>;
+        const appliedRaw = record.App_Shares;
+        const allottedRaw = record.All_Shares;
+        if (appliedRaw !== undefined || allottedRaw !== undefined) {
+          const parsed = Number(String(allottedRaw ?? "0").replace(/,/g, ""));
+          if (Number.isFinite(parsed) && parsed >= 0) {
+            sharesAllotted = parsed;
+            status = parsed > 0 ? "allotted" : "not_allotted";
+            message = parsed > 0 ? "KFintech reports that shares were allotted." : "Application found, but KFintech reports no shares allotted.";
+          }
+        }
+      }
+      const checkedAt = new Date().toISOString();
+      const { error: historyError } = await admin.from("allotment_checks").insert({
+        user_id: userId, pan_card_id: card.id, ipo_name: issue.name,
+        allotment_status: status, checked_at: checkedAt
+      });
+      if (historyError) return reply({ error: "KFintech responded, but IPO Radar could not save the check history. Please retry later." }, 500);
+      return reply({
+        ipo: issue.name, status, shares_allotted: sharesAllotted,
+        message, pan_last4: card.pan_last4, checked_at: checkedAt,
+        registrar: "KFintech"
+      });
     }
     if (body.action === "list") {
       const { data, error } = await admin.from("pan_cards").select("id,label,pan_last4,created_at").eq("user_id", userId).order("created_at", { ascending: false });
