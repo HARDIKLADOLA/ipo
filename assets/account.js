@@ -197,7 +197,7 @@ document.addEventListener("click",async event=>{
   for(let i=0;i<eligible.length;i++){
    const saved=eligible[i];
    const progress=document.createElement("p");progress.className="ipo-check-progress";progress.textContent="Checking "+(i+1)+" of "+eligible.length+" · "+saved.label+"…";panel.append(progress);
-   if(i>0)await wait(5200);
+   await wait(5200);
    try{
     const data=await vault({action:issue.registrar==="MUFG Intime"?"check-mufg":"check-kfintech",panCardId:saved.id,ipoName:issue.name});
     progress.remove();appendAllotmentResult(panel,data,saved);
