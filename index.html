@@ -157,6 +157,46 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,su
 .ipo-mini-fact strong{font-size:11px;color:var(--ink);font-weight:650;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 @media(max-width:520px){.ipo-mini-facts{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:8px 10px}.ipo-mini-fact{gap:2px}.ipo-mini-fact span{font-size:8px}.ipo-mini-fact strong{font-size:10px}.closing-countdown{font-size:9px}}
 @media(max-width:360px){.ipo-mini-facts{gap:3px;padding:7px 8px}.ipo-mini-fact span{font-size:7px}.ipo-mini-fact strong{font-size:9px}}
+
+/* Smooth, responsive interaction polish */
+html{scroll-behavior:smooth;scroll-padding-top:22px}
+.ipo,.tool,.tab,.board-tab,.select,.search-toggle,.theme,.mobile-menu-toggle,.source-link,.details summary,.tool-links a{
+ transition:background-color .22s ease,border-color .22s ease,color .22s ease,box-shadow .24s ease,transform .24s cubic-bezier(.2,.7,.2,1),opacity .22s ease;
+}
+.ipo{
+ animation:ipo-card-enter .42s cubic-bezier(.2,.7,.2,1) both;
+ will-change:transform,opacity;
+}
+.ipo:nth-child(2){animation-delay:25ms}
+.ipo:nth-child(3){animation-delay:50ms}
+.ipo:nth-child(4){animation-delay:75ms}
+.ipo:nth-child(5){animation-delay:100ms}
+@keyframes ipo-card-enter{
+ from{opacity:0;transform:translateY(9px) scale(.995)}
+ to{opacity:1;transform:translateY(0) scale(1)}
+}
+@media(hover:hover) and (pointer:fine){
+ .ipo:hover{transform:translateY(-2px);box-shadow:var(--shadow,0 12px 34px rgba(20,30,50,.075))}
+ .tool:hover{transform:translateY(-1px)}
+ .tab:hover,.board-tab:hover,.tool-links a:hover,.source-link:hover{transform:translateY(-1px)}
+}
+.tab:active,.board-tab:active,.search-toggle:active,.theme:active,.mobile-menu-toggle:active,.tool-links a:active{transform:scale(.97)}
+:where(button,a,select,input,summary):focus-visible{
+ outline:3px solid color-mix(in srgb,var(--accent) 62%,transparent);
+ outline-offset:3px;
+}
+.details summary{cursor:pointer}
+.details[open] summary{color:var(--accent)}
+.ipo-mini-facts,.compact-stats{font-variant-numeric:tabular-nums}
+@media(max-width:520px){
+ .ipo{animation-duration:.32s}
+ .ipo:active{transform:scale(.995)}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
+
 </style>
 </head>
 <body>
