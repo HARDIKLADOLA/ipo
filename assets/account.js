@@ -11,6 +11,7 @@ const loginForm = $("#account-login-form"), signupForm = $("#account-signup-form
 const cardsList = $("#saved-pan-list");
 const googleButton = $("#google-signin");
 let session = null;
+let encryptionSelfTestPassed = false;
 function notice(text, error=false) { status.textContent=text; status.dataset.state=error?"error":"success"; status.hidden=!text; }
 function busy(form, value) { const b=form.querySelector('[type="submit"]'); b.disabled=value; b.textContent=value?"Please wait…":b.dataset.label; }
 for (const form of [loginForm,signupForm,panForm]) form.querySelector('[type="submit"]').dataset.label=form.querySelector('[type="submit"]').textContent;
@@ -32,7 +33,7 @@ function renderCards(cards) {
   item.append(copy,remove);cardsList.append(item);
  }
 }
-async function loadCards(){if(!session)return;cardsList.textContent="Loading your private PAN cards…";try{const data=await vault({action:"list"});renderCards(data.cards||[]);}catch(e){cardsList.textContent="";notice(e.message,true);}}
+async function loadCards(){if(!session)return;cardsList.textContent="Loading your private PAN cards…";try{const data=await vault({action:"list"});renderCards(data.cards||[]);if(!encryptionSelfTestPassed){const test=await vault({action:"self-test"});if(test?.self_test!=="passed"||test?.stored!==false)throw new Error("Encryption self-test did not return the expected result.");encryptionSelfTestPassed=true;notice("Security check passed. Encryption keys are working; no PAN was saved.");}}catch(e){cardsList.textContent=cardsList.textContent==="Loading your private PAN cards…"?"":cardsList.textContent;notice("Security check: "+e.message,true);}}
 async function sync(next){session=next;const signed=!!next?.user;$("#account-trigger").textContent=signed?"My account":"Sign in";authView.hidden=signed;userView.hidden=!signed;if(signed){$("#account-email").textContent=next.user.email||"Signed in";await loadCards();}else cardsList.replaceChildren();}
 $("#account-trigger").addEventListener("click",async()=>{modal.hidden=false;document.body.classList.add("account-open");const {data}=await supabase.auth.getSession();await sync(data.session);});
 function close(){modal.hidden=true;document.body.classList.remove("account-open");notice("");}
