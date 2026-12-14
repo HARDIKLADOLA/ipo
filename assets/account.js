@@ -56,6 +56,13 @@ function normalizeIpoName(value){
 }
 function registrarAction(registrar){return {"KFintech":"check-kfintech","MUFG Intime":"check-mufg","Skyline":"check-skyline","Purva":"check-purva","Maashitla":"check-maashitla"}[registrar]||null;}
 function registrarPortal(registrar){return {"Bigshare":"https://ipo.bigshareonline.com/IPO_Status.html","Cameo":"https://ipostatus3.cameoindia.com/","MAS Services":"https://www.masserv.com/"}[registrar]||"";}
+function appendRegistrarFallbackLinks(container){
+ const links=[["KFintech","https://ipostatus.kfintech.com/"],["MUFG Intime","https://in.mpms.mufg.com/Initial_Offer/public-issues.html"],["Bigshare","https://ipo.bigshareonline.com/IPO_Status.html"],["Skyline","https://www.skylinerta.com/ipo.php"],["Purva","https://www.purvashare.com/investor-service/ipo-query"],["Maashitla","https://maashitla.com/allotment-status/public-issues"],["Cameo","https://ipostatus3.cameoindia.com/"],["BSE","https://www.bseindia.com/investors/appli_check.aspx"]];
+ const wrap=document.createElement("div");wrap.className="ipo-registrar-fallback";
+ const label=document.createElement("p");label.textContent="If this IPO uses another registrar, open its official portal:";wrap.append(label);
+ for(const [name,url] of links){const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.textContent=name;wrap.append(a);}
+ container.append(wrap);
+}
 function findRegistrarIssue(name){
  const target=normalizeIpoName(name);
  if(!target)return null;
@@ -216,7 +223,8 @@ document.addEventListener("click",async event=>{
  const ipoName=button.dataset.ipoName||"";
  const issue=findRegistrarIssue(ipoName);
  if(!issue){
-  showPanelMessage("This IPO is not currently present in the live lists from KFintech, MUFG, Skyline, Purva or Maashitla. The registrar may not have published its result yet, or this IPO may use another registrar. No result was assumed.");
+  showPanelMessage("This IPO is not currently present in the live lists from KFintech, MUFG, Skyline, Purva, Maashitla or Bigshare. The registrar may not have published its result yet, or this IPO may use another registrar. No result was assumed.");
+  appendRegistrarFallbackLinks(panel);
   return;
  }
  const action=registrarAction(issue.registrar);
