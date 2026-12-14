@@ -121,16 +121,11 @@ async function loadRegistrarDirectory(){
 async function loadOfficialDocumentRegistrars(names){
  const unique=[...new Set((names||[]).map(x=>String(x||"").trim()).filter(Boolean))].slice(0,200);
  if(!unique.length)return;
- const documents={};
  try{
-  for(let offset=0;offset<unique.length;offset+=40){
-   const batch=unique.slice(offset,offset+40);
-   const {data,error}=await supabase.functions.invoke("pan-vault",{body:{action:"official-document-registrars",names:batch}});
-   if(error)throw new Error(error.message||"SEBI offer-document lookup unavailable.");
-   if(data?.error)throw new Error(data.error);
-   Object.assign(documents,data?.documents||{});
-  }
-  window.dispatchEvent(new CustomEvent("ipo-offer-documents-updated",{detail:{documents,loaded:true,source:"SEBI"}}));
+  const {data,error}=await supabase.functions.invoke("pan-vault",{body:{action:"official-document-registrars",names:unique}});
+  if(error)throw new Error(error.message||"SEBI offer-document lookup unavailable.");
+  if(data?.error)throw new Error(data.error);
+  window.dispatchEvent(new CustomEvent("ipo-offer-documents-updated",{detail:{documents:data?.documents||{},loaded:true,source:"SEBI"}}));
  }catch(error){
   window.dispatchEvent(new CustomEvent("ipo-offer-documents-updated",{detail:{documents,loaded:false,error:error.message||"SEBI document lookup unavailable."}}));
  }
