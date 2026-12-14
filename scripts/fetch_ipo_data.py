@@ -37,8 +37,20 @@ def main():
         raise SystemExit(f"Unexpected API response: {json.dumps(payload)[:1000]}")
 
     records = payload.get("data")
-    if not isinstance(records, list):
-        raise SystemExit("API response did not contain a data array; refusing to overwrite the existing file.")
+    if not isinstance(records, list) or not records:
+        raise SystemExit("API response contained an empty or missing data array; refusing to overwrite the existing file.")
+
+    invalid = [
+        index for index, record in enumerate(records)
+        if not isinstance(record, dict)
+        or not any(record.get(key) not in (None, "") for key in ("name", "display_name", "slug", "id"))
+    ]
+    if invalid:
+        preview = ", ".join(str(index) for index in invalid[:10])
+        raise SystemExit(
+            f"API response contains {len(invalid)} invalid IPO record(s) "
+            f"(sample indexes: {preview}); refusing to overwrite the existing file."
+        )
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     document = {
