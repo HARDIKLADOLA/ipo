@@ -3,170 +3,107 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5f7fb">
-<meta name="description" content="A simple, clear dashboard for tracking Indian IPOs.">
-<title>IPO Radar — Indian IPO tracker</title>
+<meta name="theme-color" content="#f6f7f9">
+<meta name="description" content="A clean, live-updating dashboard for Indian IPO information.">
+<title>IPO Radar — Indian IPOs, clearly.</title>
 <style>
-:root{color-scheme:light;--bg:#f4f6fa;--glass:rgba(255,255,255,.72);--solid:#fff;--ink:#171a22;--muted:#78808f;--line:rgba(120,132,155,.17);--blue:#3478f6;--bluewash:rgba(52,120,246,.09);--green:#159568;--shadow:0 12px 40px rgba(38,55,85,.07);--blur:blur(18px)}
-[data-theme=dark]{color-scheme:dark;--bg:#0b0e14;--glass:rgba(26,32,43,.74);--solid:#171d27;--ink:#f5f7fb;--muted:#9ba5b5;--line:rgba(190,204,225,.12);--blue:#82aaff;--bluewash:rgba(100,145,255,.13);--green:#55d5a5;--shadow:0 12px 40px rgba(0,0,0,.22)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,rgba(113,163,255,.13),transparent 35%),radial-gradient(ellipse at 90% 15%,rgba(170,140,255,.10),transparent 30%),var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;letter-spacing:-.025em;-webkit-font-smoothing:antialiased}button,input,select{font:inherit}button{cursor:pointer}.wrap{width:min(1000px,calc(100% - 40px));margin:auto}.top{height:72px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-size:17px;font-weight:760;letter-spacing:-.06em}.logo{width:32px;height:32px;border-radius:11px;background:linear-gradient(145deg,#4b8cff,#245bd6);color:white;display:grid;place-items:center;font-size:17px;box-shadow:0 5px 15px #3478f633}.brand span:last-child{color:var(--muted);font-weight:500}.brand b{color:var(--ink)}.nav{display:flex;align-items:center;gap:24px}.nav a{font-size:12px;color:var(--muted);text-decoration:none;font-weight:600}.nav a:hover{color:var(--ink)}.theme{width:37px;height:37px;border:1px solid var(--line);border-radius:50%;background:var(--glass);backdrop-filter:var(--blur);color:var(--ink);font-size:15px}.hero{padding:78px 0 34px;max-width:760px}.hero .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid var(--line);border-radius:99px;background:var(--glass);backdrop-filter:var(--blur)}.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:.16em;color:var(--blue);font-weight:750}.hero h1{font-size:clamp(50px,8vw,82px);line-height:.98;letter-spacing:-.085em;margin:20px 0 18px;font-weight:780}.hero h1 br{display:block}.hero p{max-width:500px;color:var(--muted);font-size:16px;line-height:1.7;margin:0}.glass{background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:24px;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}.notice{display:flex;align-items:center;gap:11px;padding:15px 18px;margin:0 0 16px;color:var(--muted);font-size:12px;line-height:1.55}.dot{width:8px;height:8px;border-radius:50%;background:#e3a33c;flex:none}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:48px}.stat{padding:22px 22px;min-height:112px}.stat-label{font-size:11px;color:var(--muted)}.stat-value{font-size:32px;font-weight:760;letter-spacing:-.07em;margin-top:9px}.stat-sub{font-size:10px;color:var(--muted);margin-top:3px}.section{margin:48px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:14px}.section-head h2{font-size:24px;letter-spacing:-.06em;margin:5px 0 0}.section-head p{font-size:11px;color:var(--muted);margin:6px 0 0}.filters{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--glass);border:1px solid var(--line);backdrop-filter:var(--blur)}.filter{border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:11px;font-weight:650;padding:8px 12px}.filter.active{background:var(--solid);color:var(--ink);box-shadow:0 2px 8px #0000000b}.toolbar{display:flex;gap:9px;margin-bottom:12px}.search{position:relative;max-width:340px;flex:1}.search span{position:absolute;left:13px;top:9px;color:var(--muted)}.search input,.sort{height:39px;width:100%;border:1px solid var(--line);border-radius:11px;background:var(--glass);backdrop-filter:var(--blur);color:var(--ink);outline:0;font-size:12px}.search input{padding:0 12px 0 34px}.sort{width:auto;padding:0 12px}.search input:focus,.sort:focus{border-color:var(--blue)}.empty{padding:36px 20px;text-align:center}.empty-icon{width:42px;height:42px;margin:0 auto 12px;border-radius:14px;background:var(--bluewash);color:var(--blue);display:grid;place-items:center;font-size:20px}.empty b{display:block;font-size:14px}.empty p{max-width:330px;margin:7px auto 0;color:var(--muted);font-size:11px;line-height:1.55}.tools-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.panel{padding:24px}.panel h3{font-size:17px;letter-spacing:-.045em;margin:7px 0}.panel p{font-size:11px;line-height:1.6;color:var(--muted);margin:0}.links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:15px}.link{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;border:1px solid var(--line);border-radius:11px;text-decoration:none;color:var(--ink);font-size:10px;font-weight:650;background:rgba(255,255,255,.16);transition:background .2s,border-color .2s}.link:hover{background:var(--bluewash);border-color:var(--blue)}.link span{color:var(--muted)}.footnote{margin-top:14px;padding:12px;border-radius:11px;background:var(--bluewash);font-size:10px;color:var(--muted);line-height:1.55}.footnote b{color:var(--ink)}footer{display:flex;justify-content:space-between;gap:18px;border-top:1px solid var(--line);padding:22px 0 30px;margin-top:30px;color:var(--muted);font-size:10px;line-height:1.6}.modal-bg{display:none;position:fixed;inset:0;z-index:5;background:#0007;backdrop-filter:blur(8px);place-items:center;padding:18px}.modal-bg.show{display:grid}.modal{width:min(400px,100%);padding:23px}.modal-head{display:flex;justify-content:space-between;align-items:center}.modal h3{font-size:21px;margin:14px 0 7px}.modal p{font-size:12px;line-height:1.6;color:var(--muted)}.close{border:1px solid var(--line);background:var(--glass);color:var(--ink);border-radius:50%;width:31px;height:31px}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);padding:10px 15px;border-radius:99px;font-size:11px;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:680px){.wrap{width:calc(100% - 28px)}.top{height:62px}.nav{display:none}.hero{padding:55px 0 28px}.hero h1{font-size:clamp(48px,14vw,64px)}.hero p{font-size:14px}.hero p{font-size:13px}.stats{gap:8px;margin-bottom:38px}.stat{padding:16px 12px;min-height:100px}.stat-value{font-size:26px}.stat-label{font-size:10px}.stat-sub{font-size:9px}.section{margin:29px 0}.section-head{display:block}.section-head h2{font-size:22px}.filters{width:max-content;max-width:100%;margin-top:13px}.filter{padding:8px 10px}.toolbar{flex-wrap:wrap}.search{max-width:none;flex-basis:100%}.sort{flex:1}.tools-grid{grid-template-columns:1fr}.panel{padding:18px}.links{gap:7px}.link{font-size:10px;padding:11px 9px}footer{display:block}footer div+div{margin-top:8px}}
+:root{color-scheme:light;--bg:#f6f7f9;--surface:#fff;--surface2:#f0f2f5;--ink:#17191e;--muted:#777e89;--line:#e7e9ed;--accent:#315efb;--accent-soft:#edf1ff;--green:#13845b;--red:#c34e4e;--shadow:0 8px 30px rgba(22,30,50,.045)}
+[data-theme=dark]{color-scheme:dark;--bg:#0d0f13;--surface:#171a20;--surface2:#20242c;--ink:#f4f5f7;--muted:#9ba2ae;--line:#2a2e37;--accent:#91a9ff;--accent-soft:#202b4c;--green:#61d5a6;--red:#ff8585;--shadow:0 10px 30px rgba(0,0,0,.2)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:85px}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;letter-spacing:-.025em;-webkit-font-smoothing:antialiased}button,input,select{font:inherit}button{cursor:pointer}.shell{width:min(1040px,calc(100% - 40px));margin:auto}
+header{height:66px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(18px)}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:750;font-size:17px;letter-spacing:-.06em}.mark{width:29px;height:29px;border-radius:9px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:16px}.brand span:last-child{font-weight:500;color:var(--muted)}.brand b{color:var(--ink)}.head-right{display:flex;align-items:center;gap:20px}.head-right a{font-size:12px;text-decoration:none;color:var(--muted);font-weight:600}.head-right a:hover{color:var(--ink)}.theme{width:35px;height:35px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink)}
+.intro{padding:43px 0 25px}.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:.15em;font-weight:750;color:var(--accent)}h1{font-size:clamp(36px,6vw,55px);line-height:1.02;letter-spacing:-.075em;margin:10px 0 9px;font-weight:760}.intro p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}.updated{display:inline-flex;align-items:center;gap:8px;margin-top:15px;color:var(--muted);font-size:11px}.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 13%,transparent)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:5px 0 34px}.stat{padding:17px 18px;background:var(--surface);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}.stat-label{font-size:11px;color:var(--muted)}.stat-value{font-size:28px;font-weight:750;letter-spacing:-.07em;margin-top:6px;font-variant-numeric:tabular-nums}
+.section-title{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:13px}.section-title h2{font-size:22px;letter-spacing:-.055em;margin:4px 0 0}.section-title p{font-size:11px;color:var(--muted);margin:5px 0 0}.count{font-size:11px;color:var(--muted);white-space:nowrap}
+.controls{display:flex;gap:9px;align-items:center;margin-bottom:12px}.search{flex:1;position:relative}.search span{position:absolute;left:13px;top:10px;color:var(--muted)}.search input,.select{height:40px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);outline:0;font-size:12px}.search input{width:100%;padding:0 12px 0 35px}.select{padding:0 12px;min-width:145px}.search input:focus,.select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.tabs{display:flex;gap:4px;padding:4px;background:var(--surface2);border-radius:11px;width:max-content;max-width:100%;margin-bottom:14px}.tab{border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:650;padding:8px 13px;border-radius:8px}.tab.active{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px #00000012}
+.list{display:grid;gap:9px}.ipo{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:border-color .2s,transform .2s}.ipo:hover{border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}.ipo-main{padding:16px 18px}.company{display:flex;align-items:center;gap:12px;min-width:0}.company-logo{width:42px;height:42px;border:1px solid var(--line);border-radius:12px;object-fit:contain;background:#fff;flex:none}.company-copy{min-width:0}.company-name{font-size:15px;font-weight:720;letter-spacing:-.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.company-meta{font-size:10px;color:var(--muted);margin-top:4px}.ipo-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.status{font-size:10px;font-weight:650;padding:6px 9px;border-radius:99px;background:var(--surface2);color:var(--muted);white-space:nowrap}.status.open{background:color-mix(in srgb,var(--green) 11%,var(--surface));color:var(--green)}.status.upcoming{background:var(--accent-soft);color:var(--accent)}.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 13px;padding-left:54px}.datum small{display:block;color:var(--muted);font-size:9px;margin-bottom:5px}.datum strong{font-size:12px;font-weight:680;font-variant-numeric:tabular-nums}.gmp-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0 0 54px;border-top:1px solid var(--line);font-size:11px}.gmp{font-weight:750;color:var(--green);font-variant-numeric:tabular-nums}.gmp.negative{color:var(--red)}.gmp-label{color:var(--muted);margin-right:5px;font-weight:500}.details{border-top:1px solid var(--line)}.details summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:12px 18px;color:var(--accent);font-size:11px;font-weight:650;cursor:pointer}.details summary::-webkit-details-marker{display:none}.details summary:after{content:"＋";font-size:14px}.details[open] summary:after{content:"−"}.detail-body{padding:0 18px 18px}.detail-group-title{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:750;margin:8px 0 10px}.detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px}.detail-item{min-width:0}.detail-item small{display:block;color:var(--muted);font-size:9px;margin-bottom:4px}.detail-item b{display:block;font-size:11px;font-weight:620;overflow-wrap:anywhere;line-height:1.4}.empty{display:none;text-align:center;padding:38px 18px;border:1px dashed var(--line);border-radius:15px;color:var(--muted);font-size:12px}.empty strong{display:block;color:var(--ink);font-size:14px;margin-bottom:6px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:36px 0}.tool{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:19px}.tool h3{font-size:16px;letter-spacing:-.04em;margin:6px 0}.tool p{font-size:11px;line-height:1.6;color:var(--muted);margin:0}.tool-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}.tool-links a{font-size:10px;font-weight:650;text-decoration:none;color:var(--ink);padding:9px 10px;border:1px solid var(--line);border-radius:9px}.tool-links a:hover{border-color:var(--accent);color:var(--accent)}
+footer{border-top:1px solid var(--line);padding:18px 0 24px;display:flex;justify-content:space-between;gap:16px;color:var(--muted);font-size:10px;line-height:1.6}footer a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:650px){.shell{width:calc(100% - 26px)}header{height:58px}.brand{font-size:15px}.head-right{gap:12px}.head-right a{display:none}.intro{padding:34px 0 21px}.intro p{font-size:12px}.stats{gap:7px;margin-bottom:28px}.stat{padding:13px 11px;border-radius:13px}.stat-label{font-size:9px}.stat-value{font-size:24px}.section-title h2{font-size:20px}.controls{flex-wrap:wrap}.search{flex-basis:100%}.select{flex:1;min-width:0}.tabs{width:100%;display:grid;grid-template-columns:repeat(4,1fr)}.tab{padding:8px 3px;font-size:10px}.ipo-main{padding:14px}.company-logo{width:38px;height:38px}.company-name{font-size:13px}.company-meta{font-size:9px}.quick{padding-left:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.gmp-row{padding-left:0}.detail-body{padding:0 14px 15px}.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.details summary{padding:12px 14px}.tools{grid-template-columns:1fr;margin:28px 0}.tool{padding:16px}footer{display:block;font-size:9px}footer div+div{margin-top:5px}}
+@media(max-width:360px){.shell{width:calc(100% - 20px)}.company-name{max-width:180px}.status{font-size:9px;padding:5px 7px}.detail-grid{gap:10px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-
-/* Calm, tactile motion */
-html{scroll-padding-top:88px}
-body{animation:page-in .7s cubic-bezier(.2,.7,.2,1) both}
-.hero{animation:rise-in .75s .04s cubic-bezier(.2,.7,.2,1) both}
-.notice{animation:rise-in .7s .12s both}
-.stats .stat{animation:rise-in .7s cubic-bezier(.2,.7,.2,1) both}
-.stats .stat:nth-child(2){animation-delay:.08s}.stats .stat:nth-child(3){animation-delay:.16s}
-@keyframes page-in{from{opacity:0}to{opacity:1}}
-@keyframes rise-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
-@media(hover:hover){
-.glass:hover{border-color:color-mix(in srgb,var(--blue) 22%,var(--line));box-shadow:0 16px 46px rgba(38,55,85,.10)}
-.stat:hover{transform:translateY(-3px)}
-.panel:hover{transform:translateY(-2px)}
-.nav a{transition:color .2s ease}
-.link{transition:transform .22s cubic-bezier(.2,.7,.2,1),background .22s,border-color .22s,box-shadow .22s}
-.link:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(52,120,246,.10)}
-}
-button,.filter,.theme,.search input,.sort{transition:background-color .22s ease,border-color .22s ease,color .22s ease,box-shadow .22s ease,transform .22s cubic-bezier(.2,.7,.2,1)}
-button:active,.link:active{transform:scale(.97)}
-.theme:hover{background:var(--bluewash);border-color:color-mix(in srgb,var(--blue) 35%,var(--line));transform:rotate(12deg)}
-.filter:hover{color:var(--ink)}
-.filter.active{transition:background .25s ease,box-shadow .25s ease,color .25s ease}
-.search input:focus,.sort:focus{box-shadow:0 0 0 4px var(--bluewash)}
-:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
-.empty-icon{transition:transform .45s cubic-bezier(.2,.8,.2,1),background .25s}
-.empty:hover .empty-icon{transform:translateY(-3px) rotate(-5deg)}
-.dot{box-shadow:0 0 0 4px rgba(227,163,60,.12);animation:soft-pulse 2.8s ease-in-out infinite}
-@keyframes soft-pulse{0%,100%{box-shadow:0 0 0 3px rgba(227,163,60,.10)}50%{box-shadow:0 0 0 6px rgba(227,163,60,.04)}}
-[data-theme]{transition:background-color .28s ease,color .28s ease}
-@media(prefers-reduced-motion:reduce){
- body,.hero,.notice,.stats .stat{animation:none!important}
- .dot{animation:none!important}
- *,*::before,*::after{scroll-behavior:auto!important;transition:none!important}
-}
-
-/* Compact, mobile-first layout refinements */
-.wrap{width:min(920px,calc(100% - 32px))}
-.top{height:62px}
-.hero{padding:52px 0 24px;max-width:680px}
-.hero h1{font-size:clamp(44px,6.8vw,68px);margin:14px 0 12px}
-.hero p{font-size:14px;line-height:1.55;max-width:460px}
-.notice{padding:11px 14px;margin-bottom:12px;font-size:11px;border-radius:16px}
-.stats{gap:10px;margin-bottom:34px}
-.stat{padding:16px 18px;min-height:92px;border-radius:18px}
-.stat-value{font-size:27px;margin-top:6px}
-.section{margin:34px 0}
-.section-head h2{font-size:21px}
-.empty{padding:27px 16px;border-radius:18px}
-.tools-grid{gap:10px}
-.panel{padding:19px;border-radius:18px}
-.links{gap:7px;margin-top:12px}
-.link{padding:10px;border-radius:10px}
-footer{padding:17px 0 22px;margin-top:22px}
-@media(max-width:680px){
- .wrap{width:calc(100% - 24px)}
- .top{height:56px}
- .brand{font-size:15px;gap:8px}
- .logo{width:29px;height:29px;border-radius:10px}
- .theme{width:34px;height:34px}
- .hero{padding:38px 0 20px}
- .hero h1{font-size:clamp(42px,12vw,56px);line-height:.99;margin:13px 0 11px}
- .hero p{font-size:13px;line-height:1.55;max-width:360px}
- .hero .eyebrow{font-size:9px;padding:6px 9px}
- .notice{padding:10px 12px;font-size:10px;gap:9px;border-radius:14px}
- .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:28px}
- .stat{padding:12px 10px;min-height:82px;border-radius:15px}
- .stat-label{font-size:9px;line-height:1.25;min-height:23px}
- .stat-value{font-size:23px;margin-top:4px}
- .stat-sub{font-size:8px;line-height:1.25}
- .section{margin:28px 0}
- .section-head{margin-bottom:11px}
- .section-head h2{font-size:20px}
- .section-head p{font-size:10px}
- .filters{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:11px;padding:3px;border-radius:11px}
- .filter{padding:8px 3px;font-size:10px;white-space:nowrap}
- .toolbar{gap:7px;margin-bottom:9px}
- .search{flex:1 1 100%;max-width:none}
- .search input{height:37px;font-size:12px;border-radius:10px}
- .sort{height:35px;width:100%;font-size:10px;border-radius:10px}
- .empty{padding:23px 13px}
- .empty-icon{width:36px;height:36px;border-radius:12px;margin-bottom:9px;font-size:17px}
- .empty b{font-size:13px}
- .empty p{font-size:10px;line-height:1.45}
- .tools-grid{grid-template-columns:1fr;gap:9px}
- .panel{padding:16px;border-radius:16px}
- .panel h3{font-size:16px;margin:6px 0}
- .panel p{font-size:10px;line-height:1.5}
- .links{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}
- .link{padding:10px 9px;font-size:9px;min-height:37px}
- .footnote{padding:10px;margin-top:10px;font-size:9px}
- footer{font-size:9px;padding:15px 0 19px;margin-top:18px}
-}
-@media(max-width:360px){
- .wrap{width:calc(100% - 20px)}
- .hero h1{font-size:40px}
- .stat{padding:11px 8px}
- .stat-value{font-size:21px}
- .filter{font-size:9px}
-}
-.ipo-list{display:grid;gap:10px}.ipo-card{padding:17px 19px}.ipo-top{display:flex;justify-content:space-between;gap:12px;align-items:start}.ipo-top h3{margin:5px 0 3px}.ipo-top p{margin:0}.ipo-status{font-size:10px;padding:6px 9px;border-radius:99px;background:var(--bluewash);color:var(--blue);white-space:nowrap}.ipo-status.open{color:var(--green)}.ipo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}.ipo-grid small{display:block;color:var(--muted);font-size:9px;margin-bottom:5px}.ipo-grid b{font-size:11px}.ipo-bottom{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:11px;color:var(--muted);font-size:10px}.ipo-bottom b{color:var(--ink)}.ipo-bottom a{color:var(--blue);text-decoration:none;font-weight:650}@media(max-width:500px){.ipo-card{padding:14px}.ipo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.ipo-top h3{font-size:15px}.ipo-bottom{font-size:9px}}</style>
+</style>
 </head>
 <body>
-<div class="wrap">
-<header class="top">
-<a class="brand" href="#"><span class="logo">↗</span><span><b>IPO</b> Radar</span></a>
-<nav class="nav"><a href="#ipos">IPOs</a><a href="#allotment">Allotment</a><a href="#about">About</a></nav>
-<button class="theme" id="theme" aria-label="Toggle appearance">◐</button>
+<div class="shell">
+<header>
+<a class="brand" href="#"><span class="mark">↗</span><span><b>IPO</b> Radar</span></a>
+<div class="head-right"><a href="#ipos">IPOs</a><a href="#allotment">Allotment</a><a href="#about">About</a><button class="theme" id="theme" aria-label="Toggle dark mode">◐</button></div>
 </header>
 <main>
-<div class="glass notice"><span class="dot"></span><span><b>Preview version.</b> Live IPO data is not connected yet. No sample companies or made-up market figures are displayed.</span></div>
-<section class="stats" aria-label="IPO summary">
-<div class="glass stat"><div class="stat-label">Upcoming IPOs</div><div class="stat-value">—</div><div class="stat-sub">Waiting for live data</div></div>
-<div class="glass stat"><div class="stat-label">Open IPOs</div><div class="stat-value">—</div><div class="stat-sub">Waiting for live data</div></div>
-<div class="glass stat"><div class="stat-label">Closed IPOs</div><div class="stat-value">—</div><div class="stat-sub">Waiting for live data</div></div>
+<section class="intro">
+<div class="eyebrow">Indian primary markets</div>
+<h1>IPOs, clearly.</h1>
+<p>Everything worth knowing about an issue, in one calm place.</p>
+<div class="updated"><span class="live-dot"></span><span id="updated">Connecting to IPO data…</span></div>
 </section>
-<section class="section" id="ipos">
-<div class="section-head"><div><div class="eyebrow">Explore</div><h2>IPO watchlist</h2><p>Find the issue you're looking for.</p></div><div class="filters" role="group" aria-label="Filter IPOs"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="open">Open</button><button class="filter" data-filter="upcoming">Upcoming</button><button class="filter" data-filter="closed">Closed</button></div></div>
-<div class="toolbar"><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search IPO name" aria-label="Search IPOs"></label><select class="sort" id="sort" aria-label="Sort IPOs"><option value="date">Opening date</option><option value="name">Company name</option></select></div>
-<div id="ipo-list" class="ipo-list"></div><div class="glass empty" id="empty"><div class="empty-icon">↗</div><b>IPO data will appear here</b><p>We're preparing the live data connection. Once connected, this section will show upcoming, open and closed IPOs.</p></div>
+<section class="stats" aria-label="IPO counts">
+<div class="stat"><div class="stat-label">Upcoming</div><div class="stat-value" id="upcoming-count">—</div></div>
+<div class="stat"><div class="stat-label">Open now</div><div class="stat-value" id="open-count">—</div></div>
+<div class="stat"><div class="stat-label">Closed</div><div class="stat-value" id="closed-count">—</div></div>
 </section>
-<section class="tools-grid">
-<div class="glass panel" id="allotment"><div class="eyebrow">Investor tools</div><h3>Check IPO allotment</h3><p>Choose the registrar or exchange used for your IPO application. Your PAN is never requested here.</p><div class="links"><a class="link" href="https://ipostatus.kfintech.com/" target="_blank" rel="noopener">KFin Technologies <span>↗</span></a><a class="link" href="https://in.mpms.mufg.com/Initial_Offer/public-issues.html" target="_blank" rel="noopener">MUFG Intime <span>↗</span></a><a class="link" href="https://www.bigshareonline.com/ipo_Allotment.html" target="_blank" rel="noopener">Bigshare <span>↗</span></a><a class="link" href="https://www.bseindia.com/investors/appli_check.aspx" target="_blank" rel="noopener">BSE <span>↗</span></a></div></div>
-<div class="glass panel" id="about"><div class="eyebrow">Clear information</div><h3>Simple. Useful. Transparent.</h3><p>IPO Radar is being built to bring issue dates, price bands, subscription data and allotment resources together.</p><div class="footnote"><b>About GMP</b><br>Grey Market Premium is unofficial and can be unreliable. When shown, it will be clearly labelled with its source and update time.</div></div>
+<section id="ipos">
+<div class="section-title"><div><div class="eyebrow">Explore issues</div><h2>IPO watchlist</h2><p>Search, compare and open any issue for its complete available data.</p></div><div class="count" id="result-count"></div></div>
+<div class="controls"><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search company, sector or industry…" aria-label="Search IPOs"></label><select class="select" id="type"><option value="all">All categories</option><option value="mainboard">Mainboard</option><option value="sme">SME</option></select><select class="select" id="sort"><option value="date">Opening date</option><option value="name">Company name</option><option value="gmp">GMP: high to low</option></select></div>
+<div class="tabs" role="group" aria-label="Filter IPO status"><button class="tab active" data-filter="all">All</button><button class="tab" data-filter="open">Open</button><button class="tab" data-filter="upcoming">Upcoming</button><button class="tab" data-filter="closed">Closed</button></div>
+<div class="list" id="ipo-list"></div><div class="empty" id="empty"><strong>No IPOs found</strong><span>Try a different search or filter.</span></div>
+</section>
+<section class="tools">
+<div class="tool" id="allotment"><div class="eyebrow">Investor utility</div><h3>Allotment status</h3><p>Check your application directly with the registrar or exchange. IPO Radar never asks for your PAN.</p><div class="tool-links"><a href="https://ipostatus.kfintech.com/" target="_blank" rel="noopener">KFintech ↗</a><a href="https://in.mpms.mufg.com/Initial_Offer/public-issues.html" target="_blank" rel="noopener">MUFG Intime ↗</a><a href="https://www.bigshareonline.com/ipo_Allotment.html" target="_blank" rel="noopener">Bigshare ↗</a><a href="https://www.bseindia.com/investors/appli_check.aspx" target="_blank" rel="noopener">BSE ↗</a></div></div>
+<div class="tool" id="about"><div class="eyebrow">Good to know</div><h3>Data, with context.</h3><p>GMP is an unofficial market indication, not an exchange-traded price or a promise of listing gains. Verify important details in official offer documents.</p></div>
 </section>
 </main>
-<footer><div>© 2026 IPO Radar</div><div>Information is for general awareness only. Verify details with official sources. Not investment advice.</div></footer>
+<footer><div>© 2026 IPO Radar · For information only, not investment advice.</div><div>IPO data source: <a href="https://www.ipoguru.in/" target="_blank" rel="noopener">IPO Guru</a></div></footer>
 </div>
-<div class="toast" id="toast" role="status"></div>
 <script>
-const themeButton=document.getElementById("theme");
-function setTheme(value){document.documentElement.dataset.theme=value;document.querySelector('meta[name="theme-color"]').content=value==="dark"?"#0b0e14":"#f5f7fb";localStorage.setItem("ipo-theme",value)}
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const has=v=>v!==null&&v!==undefined&&v!=="";
+const value=(v)=>has(v)?String(v):"Not provided";
+const money=v=>has(v)&&Number.isFinite(Number(v))?"₹"+Number(v).toLocaleString("en-IN",{maximumFractionDigits:2}):"Not provided";
+const date=v=>{if(!has(v))return "Not announced";const d=new Date(v+"T00:00:00");return Number.isNaN(d.getTime())?String(v):d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})};
+let rows=[],filter="all";
+function setTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem("ipo-theme",t);$('meta[name="theme-color"]').content=t==="dark"?"#0d0f13":"#f6f7f9"}
 setTheme(localStorage.getItem("ipo-theme")==="dark"?"dark":"light");
-themeButton.addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));
-let activeFilter="all", ipoRows=[];
-const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const cash=v=>v==null?"—":"₹"+Number(v).toLocaleString("en-IN");
-function renderIpos(){
- const q=document.getElementById("search").value.trim().toLowerCase();
- let rows=ipoRows.filter(x=>(activeFilter==="all"||String(x.status||"").toLowerCase()===activeFilter)&&[x.display_name,x.name,x.type].join(" ").toLowerCase().includes(q));
- rows.sort((a,b)=>document.getElementById("sort").value==="name"?String(a.display_name||a.name).localeCompare(String(b.display_name||b.name)):String(a.open_date||"9999").localeCompare(String(b.open_date||"9999")));
- const counts={upcoming:0,open:0,closed:0};ipoRows.forEach(x=>{const k=String(x.status||"").toLowerCase();if(k in counts)counts[k]++});
- document.querySelectorAll(".stat-value").forEach((el,i)=>el.textContent=[counts.upcoming,counts.open,counts.closed][i]);
- const empty=document.getElementById("empty");
- if(!rows.length){empty.style.display="block";empty.querySelector("b").textContent=ipoRows.length?"No matching IPOs":"IPO data is not available yet";empty.querySelector("p").textContent=ipoRows.length?"Try another filter or search term.":"The automatic data update has not completed yet. Please check back later.";return}
- empty.style.display="none";
- document.getElementById("ipo-list").innerHTML=rows.map(x=>{
-  const g=x.gmp||{},status=String(x.status||"").toLowerCase();
-  return '<article class="glass panel ipo-card"><div class="ipo-top"><div><div class="eyebrow">'+esc(x.type||"IPO")+'</div><h3>'+esc(x.display_name||x.name||"IPO")+'</h3><p>'+esc(x.sector||x.industry||"India")+'</p></div><span class="ipo-status '+esc(status)+'">'+esc(x.status||"—")+'</span></div><div class="ipo-grid"><div><small>Price band</small><b>'+esc(x.price_band||"To be announced")+'</b></div><div><small>Issue size</small><b>'+esc(x.issue_size||"—")+(x.issue_size?" Cr":"")+'</b></div><div><small>Open date</small><b>'+esc(x.open_date||"TBA")+'</b></div><div><small>Close date</small><b>'+esc(x.close_date||"TBA")+'</b></div></div><div class="ipo-bottom"><span>GMP <b>'+(g.price==null?"—":cash(g.price))+'</b>'+(g.updated_at_label?" · "+esc(g.updated_at_label):"")+'</span><a href="'+esc(x.web_url||"https://www.ipoguru.in/")+'" target="_blank" rel="noopener">Details ↗</a></div></article>';
- }).join("");
+$("#theme").addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));
+function field(label,v){return '<div class="detail-item"><small>'+esc(label)+'</small><b>'+esc(value(v))+'</b></div>'}
+function group(title,items){return '<div class="detail-group-title">'+esc(title)+'</div><div class="detail-grid">'+items.join("")+'</div>'}
+function details(x){
+ const g=x.gmp||{};
+ const general=[field("Company name",x.name),field("Display name",x.display_name),field("IPO category",x.type),field("Sub-category",x.sub_type),field("Sector",x.sector),field("Industry",x.industry),field("Current status",x.status),field("Stage",x.stage),field("Slug / identifier",x.slug),field("Dates to be announced",x.dates_tba===true?"Yes":x.dates_tba===false?"No":null),field("Listed",x.is_listed===true?"Yes":x.is_listed===false?"No":null)];
+ const dates=[field("Open date",date(x.open_date)),field("Close date",date(x.close_date)),field("Allotment date",date(x.allotment_date)),field("Listing date",date(x.listing_date))];
+ const pricing=[field("Price band",x.price_band),field("Minimum price",money(x.price_min)),field("Maximum price",money(x.price_max)),field("Issue price",money(x.issue_price)),field("Issue size (₹ crore)",x.issue_size),field("Lot size",x.lot_size),field("Minimum investment",money(x.min_investment))];
+ const premium=[field("GMP price",money(g.price)),field("GMP percentage",has(g.percentage)?g.percentage+"%":null),field("Estimated listing price",money(g.estimated_listing_price)),field("Kostak",g.kostak),field("Subject to sauda",g.subject_to_sauda),field("GMP updated at",g.updated_at_label||g.updated_at)];
+ const performance=[field("Total subscription",has(x.subscription_total)?x.subscription_total+"x":null),field("Actual listing price",money(x.listing_price)),field("Listing gain",has(x.listing_gain_percent)?x.listing_gain_percent+"%":null),field("Current market price",money(x.cmp)),field("Current gain",has(x.current_gain_percent)?x.current_gain_percent+"%":null)];
+ return group("Company & classification",general)+group("Important dates",dates)+group("Issue & investment",pricing)+group("Grey market premium",premium)+group("Subscription & performance",performance);
 }
-document.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll("[data-filter]").forEach(item=>item.classList.remove("active"));button.classList.add("active");activeFilter=button.dataset.filter;renderIpos()}));
-document.getElementById("search").addEventListener("input",renderIpos);
-document.getElementById("sort").addEventListener("change",renderIpos);
-fetch("./data/ipos.json?"+Date.now()).then(r=>{if(!r.ok)throw Error("Data file unavailable");return r.json()}).then(json=>{ipoRows=Array.isArray(json.data)?json.data:[];renderIpos();const stamp=json.updated_at?new Date(json.updated_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"})+" IST":"Awaiting first update";document.querySelector(".notice span:last-child").innerHTML='<b>Data updates automatically.</b> Calendar and GMP by <a href="https://www.ipoguru.in/" target="_blank" rel="noopener">IPO Guru</a> · '+esc(stamp);}).catch(()=>renderIpos());
+function card(x){
+ const g=x.gmp||{},s=String(x.status||"").toLowerCase(),gmp=has(g.price)?Number(g.price):null;
+ const logo=has(x.logo)?'<img class="company-logo" src="'+esc(x.logo)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<div class="company-logo"></div>';
+ const gmpText=gmp===null?"Not available":(gmp<0?"−":"+")+money(Math.abs(gmp));
+ const gmpPct=has(g.percentage)?' · '+esc(g.percentage)+'%':"";
+ const gmpClass=gmp!==null&&gmp<0?"negative":"";
+ return '<article class="ipo"><div class="ipo-main"><div class="ipo-head"><div class="company">'+logo+'<div class="company-copy"><div class="company-name">'+esc(x.display_name||x.name||"IPO")+'</div><div class="company-meta">'+esc([x.type,x.sub_type,x.sector||x.industry].filter(Boolean).join(" · ")||"Indian IPO")+'</div></div></div><span class="status '+esc(s)+'">'+esc(x.status||"Status unavailable")+'</span></div><div class="quick"><div class="datum"><small>Price band</small><strong>'+esc(value(x.price_band))+'</strong></div><div class="datum"><small>Issue size</small><strong>'+(has(x.issue_size)?"₹"+esc(x.issue_size)+" Cr":"Not provided")+'</strong></div><div class="datum"><small>Open date</small><strong>'+esc(date(x.open_date))+'</strong></div><div class="datum"><small>Close date</small><strong>'+esc(date(x.close_date))+'</strong></div></div><div class="gmp-row"><span><span class="gmp-label">GMP</span><b class="gmp '+gmpClass+'">'+esc(gmpText)+'</b>'+gmpPct+'</span><span class="company-meta">'+esc(g.updated_at_label||"Unofficial estimate")+'</span></div></div><details class="details"><summary>View all available details</summary><div class="detail-body">'+details(x)+'</div></details></article>';
+}
+function render(){
+ const q=$("#search").value.trim().toLowerCase(),type=$("#type").value,sort=$("#sort").value;
+ let shown=rows.filter(x=>(filter==="all"||String(x.status||"").toLowerCase()===filter)&&(type==="all"||String(x.type||"").toLowerCase()===type)&&[x.name,x.display_name,x.sector,x.industry,x.type,x.sub_type].join(" ").toLowerCase().includes(q));
+ shown.sort((a,b)=>sort==="name"?String(a.display_name||a.name).localeCompare(String(b.display_name||b.name)):sort==="gmp"?(Number(b.gmp?.price)||-Infinity)-(Number(a.gmp?.price)||-Infinity):String(a.open_date||"9999").localeCompare(String(b.open_date||"9999")));
+ $("#upcoming-count").textContent=rows.filter(x=>String(x.status).toLowerCase()==="upcoming").length;
+ $("#open-count").textContent=rows.filter(x=>String(x.status).toLowerCase()==="open").length;
+ $("#closed-count").textContent=rows.filter(x=>String(x.status).toLowerCase()==="closed").length;
+ $("#result-count").textContent=shown.length+" of "+rows.length+" issues";
+ $("#ipo-list").innerHTML=shown.map(card).join("");
+ $("#empty").style.display=shown.length?"none":"block";
+}
+$$("[data-filter]").forEach(b=>b.addEventListener("click",()=>{$$("[data-filter]").forEach(x=>x.classList.remove("active"));b.classList.add("active");filter=b.dataset.filter;render()}));
+["#search","#type","#sort"].forEach(s=>$(s).addEventListener(s==="#search"?"input":"change",render));
+fetch("./data/ipos.json?"+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("IPO data could not be loaded");return r.json()}).then(data=>{
+ rows=Array.isArray(data.data)?data.data:[];
+ render();
+ if(data.updated_at){const d=new Date(data.updated_at);$("#updated").textContent="Data refreshed "+d.toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"})+" IST";}
+ else $("#updated").textContent="Waiting for the first data refresh";
+}).catch(()=>{$("#updated").textContent="IPO data could not be loaded";render()});
 </script>
 </body>
 </html>
