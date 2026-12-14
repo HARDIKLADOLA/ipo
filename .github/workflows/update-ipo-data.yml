@@ -3,13 +3,14 @@ name: Update IPO data
 on:
   workflow_dispatch:
   schedule:
-    # Six scheduled refreshes daily; reserve four API calls for manual recovery/testing.
+    # Six scheduled refreshes daily; a repository-backed guard caps all runs at ten UTC-day requests.
     # GitHub Actions cron uses UTC; scheduled runs can be delayed slightly.
     - cron: "0 4,6,8,10,12,14 * * *"
 
 permissions:
   contents: write
 
+# Serialize every run so concurrent/manual dispatches cannot reserve the same quota slot.
 concurrency:
   group: update-ipo-data
   cancel-in-progress: false
@@ -26,6 +27,18 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Reserve one of ten daily API requests
+        env:
+          IPOGURU_API_KEY: ${{ secrets.IPOGURU_API_KEY }}
+        run: |
+          test -n "$IPOGURU_API_KEY" || { echo "Missing IPOGURU_API_KEY secret."; exit 1; }
+          python scripts/reserve_ipoguru_request.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ipoguru-usage.json
+          git commit -m "Track IPO Guru API request quota"
+          git push
 
       - name: Fetch IPO calendar and GMP
         env:
