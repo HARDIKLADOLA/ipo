@@ -55,12 +55,37 @@ function normalizeIpoName(value){
   .replace(/[^a-z0-9]/g,"");
 }
 function registrarAction(registrar){return {"KFintech":"check-kfintech","MUFG Intime":"check-mufg","Skyline":"check-skyline","Purva":"check-purva","Maashitla":"check-maashitla"}[registrar]||null;}
-function registrarPortal(registrar){return {"Bigshare":"https://ipo.bigshareonline.com/IPO_Status.html","Cameo":"https://ipostatus3.cameoindia.com/","MAS Services":"https://www.masserv.com/"}[registrar]||"";}
+const registrarDirectory=[
+ ["KFintech","https://ipostatus.kfintech.com/"],
+ ["MUFG Intime","https://in.mpms.mufg.com/Initial_Offer/public-issues.html"],
+ ["Bigshare","https://ipo.bigshareonline.com/IPO_Status.html"],
+ ["Skyline","https://www.skylinerta.com/ipo.php"],
+ ["Purva Sharegistry","https://www.purvashare.com/investor-service/ipo-query"],
+ ["Maashitla","https://maashitla.com/allotment-status/public-issues"],
+ ["Cameo","https://ipostatus3.cameoindia.com/"],
+ ["MAS Services","https://www.masserv.com/"],
+ ["Integrated Registry","https://ipostatus.integratedregistry.in/IPOlink_v2.aspx"],
+ ["Mudra RTA","https://www.mudrarta.com/ipo.php"],
+ ["Alankit","https://ipo.alankit.com/"],
+ ["Abhipra Capital","https://www.abhipra.com/services/rta-services/running-ipo"],
+ ["Accurate Securities","https://www.bseindia.com/investors/appli_check.aspx"],
+ ["Ankit Consultancy","https://www.bseindia.com/investors/appli_check.aspx"],
+ ["NSDL Database Management","https://www.bseindia.com/investors/appli_check.aspx"],
+ ["Satellite Corporate Services","https://www.bseindia.com/investors/appli_check.aspx"],
+ ["Beetal Financial","https://www.bseindia.com/investors/appli_check.aspx"],
+ ["BSE Exchange","https://www.bseindia.com/investors/appli_check.aspx"],
+ ["NSE Exchange","https://www.nseindia.com/invest/check-trades-bids-verify"]
+];
+function registrarPortal(registrar){
+ const key=String(registrar||"").toLowerCase().replace(/[^a-z]/g,"");
+ const found=registrarDirectory.find(([name])=>name.toLowerCase().replace(/[^a-z]/g,"")===key||key.includes(name.toLowerCase().replace(/[^a-z]/g,""))||name.toLowerCase().replace(/[^a-z]/g,"").includes(key));
+ return found?.[1]||"";
+}
 function appendRegistrarFallbackLinks(container){
- const links=[["KFintech","https://ipostatus.kfintech.com/"],["MUFG Intime","https://in.mpms.mufg.com/Initial_Offer/public-issues.html"],["Bigshare","https://ipo.bigshareonline.com/IPO_Status.html"],["Skyline","https://www.skylinerta.com/ipo.php"],["Purva","https://www.purvashare.com/investor-service/ipo-query"],["Maashitla","https://maashitla.com/allotment-status/public-issues"],["Cameo","https://ipostatus3.cameoindia.com/"],["BSE","https://www.bseindia.com/investors/appli_check.aspx"]];
  const wrap=document.createElement("div");wrap.className="ipo-registrar-fallback";
- const label=document.createElement("p");label.textContent="If this IPO uses another registrar, open its official portal:";wrap.append(label);
- for(const [name,url] of links){const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.textContent=name;wrap.append(a);}
+ const label=document.createElement("p");label.textContent="Registrar and exchange status portals. Use the registrar named in the IPO offer document:";wrap.append(label);
+ for(const [name,url] of registrarDirectory){const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.textContent=name;wrap.append(a);}
+ const note=document.createElement("small");note.textContent="Some smaller registrars do not expose a public automated lookup. For those issues, the exchange portal or registrar contact details in the offer document are the fallback. IPO Radar will not bypass CAPTCHA or report an unverified result as final.";wrap.append(note);
  container.append(wrap);
 }
 function findRegistrarIssue(name){
