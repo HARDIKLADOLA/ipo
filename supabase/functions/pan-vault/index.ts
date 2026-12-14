@@ -643,9 +643,8 @@ Deno.serve(async req => {
     if (error) return reply({ error: "Unable to securely save PAN." }, 500);
     return reply({ saved: true, masked_pan: "••••••" + pan.slice(-4) });
   } catch (error) {
-    // Log only the processing stage and sanitized exception text. Never log PANs, request bodies, or keys.
-    const detail = error instanceof Error ? error.message.slice(0, 180) : "Unknown runtime error";
-    console.error("pan-vault failure", { stage, detail });
-    return reply({ error: "Allotment check failed at stage: " + stage + ". " + detail }, 500);
+    // Registrar and crypto exceptions may echo submitted values. Never log or return raw exception text.
+    console.error("pan-vault failure", { stage });
+    return reply({ error: "The secure service could not complete this request at stage: " + stage + ". Please retry or use the official registrar portal." }, 500);
   }
 });
