@@ -671,8 +671,8 @@ function render(){
  $("#empty").style.display=shown.length?"none":"block";
  if(!shown.length&&filter==="allotted"){$("#empty").innerHTML="<strong>No confirmed allotments in this data feed</strong><span>IPO Guru currently does not provide a confirmed allotment result for these issues. An allotment date passing does not mean allotment is confirmed.</span>";}else if(!shown.length){$("#empty").innerHTML="<strong>No IPOs found</strong><span>Try a different search or filter.</span>";}
 }
-$("[data-filter]").forEach(b=>b.addEventListener("click",()=>{$("[data-filter]").forEach(x=>{x.classList.remove("active");x.setAttribute("aria-pressed","false")});b.classList.add("active");b.setAttribute("aria-pressed","true");filter=b.dataset.filter;render()}));
-$("[data-board]").forEach(b=>b.addEventListener("click",()=>{$("[data-board]").forEach(x=>{x.classList.remove("active");x.setAttribute("aria-pressed","false")});b.classList.add("active");b.setAttribute("aria-pressed","true");boardFilter=b.dataset.board;render()}));
+$$("[data-filter]").forEach(b=>b.addEventListener("click",()=>{$$("[data-filter]").forEach(x=>{x.classList.remove("active");x.setAttribute("aria-pressed","false")});b.classList.add("active");b.setAttribute("aria-pressed","true");filter=b.dataset.filter;render()}));
+$$("[data-board]").forEach(b=>b.addEventListener("click",()=>{$$("[data-board]").forEach(x=>{x.classList.remove("active");x.setAttribute("aria-pressed","false")});b.classList.add("active");b.setAttribute("aria-pressed","true");boardFilter=b.dataset.board;render()}));
 $("#search-toggle").addEventListener("click",()=>{const box=$("#search-control"),open=box.classList.toggle("expanded");$("#search-toggle").setAttribute("aria-label",open?"Close search":"Open search");$("#search-toggle").setAttribute("aria-expanded",String(open));if(open)$("#search").focus();else{$("#search").value="";render()}});
 ["#search","#sort"].forEach(s=>$(s).addEventListener(s==="#search"?"input":"change",render));
 async function loadIpoFeed(){
