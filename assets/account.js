@@ -11,7 +11,7 @@ const loginForm = $("#account-login-form"), signupForm = $("#account-signup-form
 const cardsList = $("#saved-pan-list");
 const googleButton = $("#google-signin");
 let session = null;
-let kfintechIssues = [];
+let registrarIssues = [];
 let encryptionSelfTestPassed = false;
 function notice(text, error=false) { status.textContent=text; status.dataset.state=error?"error":"success"; status.hidden=!text; }
 function busy(form, value) { const b=form.querySelector('[type="submit"]'); b.disabled=value; b.textContent=value?"Please wait…":b.dataset.label; }
@@ -58,7 +58,7 @@ async function loadKfintechIssues(){
   const data=await vault({action:"kfintech-list"});
   kfintechIssues=data.issues||[];
   select.replaceChildren();
-  const first=document.createElement("option");first.value="";first.textContent=kfintechIssues.length?"Choose an IPO":"No KFintech IPOs currently listed";select.append(first);
+  const first=document.createElement("option");first.value="";first.textContent=registrarIssues.length?"Choose an IPO":"No supported registrar IPOs currently listed";select.append(first);
   for(const issue of kfintechIssues){const o=document.createElement("option");o.value=issue.name;o.textContent=issue.name;select.append(o);}
   select.disabled=!kfintechIssues.length;updateAllotmentButton();
  }catch(e){select.replaceChildren();const o=document.createElement("option");o.value="";o.textContent="Could not load IPO list — retry";select.append(o);select.disabled=false;notice("KFintech IPO list: "+e.message,true);}
@@ -106,16 +106,16 @@ $("#allotment-check").addEventListener("click",async()=>{
  const ipoName=$("#allotment-ipo").value,panCardId=$("#allotment-pan").value,button=$("#allotment-check"),result=$("#allotment-result");
  if(!session){notice("Please sign in first.",true);return;}
  if(!ipoName||!panCardId)return;
- if(!confirm("Send the selected saved PAN to KFintech now to check "+ipoName+"? This will only check this selected PAN and IPO."))return;
+ const [registrar,selectedIpo]=ipoName.split("::");\n if(!registrar||!selectedIpo)return;\n if(!confirm("Send the selected saved PAN to "+registrar+" now to check "+selectedIpo+"? This will only check this selected PAN and IPO."))return;
  button.disabled=true;button.textContent="Checking securely…";result.hidden=true;
  try{
-  const data=await vault({action:"check-kfintech",panCardId,ipoName});
+  const data=await vault({action:registrar==="MUFG Intime"?"check-mufg":"check-kfintech",panCardId,ipoName:selectedIpo});
   result.dataset.state=data.status==="allotted"?"success":data.status==="lookup_failed"?"error":"success";
   const statusText={allotted:"Shares allotted",not_allotted:"No shares allotted",not_applied:"No application found",lookup_failed:"Could not verify"}[data.status]||"Status unavailable";
   result.replaceChildren();
   const heading=document.createElement("strong");heading.textContent=statusText;
   const detail=document.createElement("div");detail.textContent=data.message||"KFintech returned a result.";
-  const meta=document.createElement("small");meta.textContent=(data.ipo||ipoName)+" · PAN ending "+(data.pan_last4||"••••")+" · "+new Date(data.checked_at||Date.now()).toLocaleString("en-IN");
+  const meta=document.createElement("small");meta.textContent=(data.ipo||selectedIpo)+" · "+(data.registrar||registrar)+" · PAN ending "+(data.pan_last4||"••••")+" · "+new Date(data.checked_at||Date.now()).toLocaleString("en-IN");
   result.append(heading,detail,meta);
   if(data.shares_allotted!==null&&data.shares_allotted!==undefined){const shares=document.createElement("div");shares.textContent="Shares allotted: "+data.shares_allotted;result.append(shares);}
   result.hidden=false;
