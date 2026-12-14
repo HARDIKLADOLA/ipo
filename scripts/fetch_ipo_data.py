@@ -125,17 +125,6 @@ def main():
     records = payload.get("data")
     record_count = validate_records(records)
 
-    if payload.get("count") is not None:
-        try:
-            declared_count = int(payload["count"])
-        except (TypeError, ValueError):
-            fail("API record count is invalid. Existing data was preserved.")
-        if declared_count != record_count:
-            fail(
-                f"API count mismatch: declared {declared_count}, received {record_count}. "
-                "Existing data was preserved."
-            )
-
     # Protect the last good snapshot from an accidentally truncated API response.
     if OUTPUT.exists():
         try:
