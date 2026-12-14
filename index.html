@@ -40,7 +40,6 @@ footer{border-top:1px solid var(--line);padding:18px 0 24px;display:flex;justify
 <section class="stats" aria-label="IPO counts">
 <div class="stat"><div class="stat-label">Upcoming</div><div class="stat-value" id="upcoming-count">—</div></div>
 <div class="stat"><div class="stat-label">Open now</div><div class="stat-value" id="open-count">—</div></div>
-<div class="stat"><div class="stat-label">Closed</div><div class="stat-value" id="closed-count">—</div></div>
 </section>
 <section id="ipos">
 <div class="section-title"><div><div class="eyebrow">Explore issues</div><h2>IPO watchlist</h2><p>Search, compare and open any issue for its complete available data.</p></div><div class="count" id="result-count"></div></div>
@@ -93,8 +92,7 @@ function render(){
  shown.sort((a,b)=>sort==="name"?String(a.display_name||a.name).localeCompare(String(b.display_name||b.name)):sort==="gmp"?(Number(b.gmp?.price)||-Infinity)-(Number(a.gmp?.price)||-Infinity):String(a.open_date||"9999").localeCompare(String(b.open_date||"9999")));
  $("#upcoming-count").textContent=rows.filter(x=>String(x.status).toLowerCase()==="upcoming").length;
  $("#open-count").textContent=rows.filter(x=>String(x.status).toLowerCase()==="open").length;
- $("#closed-count").textContent=rows.filter(x=>String(x.status).toLowerCase()==="closed").length;
- const cats=["upcoming","open","allotted","listed","closed"];cats.forEach(k=>{const el=$(`[data-count="${k}"]`);if(el)el.textContent=rows.filter(x=>category(x)===k).length});$('[data-count="all"]').textContent=rows.length;
+ const cats=["upcoming","open","allotted","listed","closed"];cats.forEach(k=>{const el=$(`[data-count="${k}"]`);if(el){const count=rows.filter(x=>category(x)===k).length;el.textContent=count;const tab=el.closest("[data-filter]");if(tab)tab.hidden=(k==="closed"&&count===0)}});$('[data-count="all"]').textContent=rows.length;
  $("#result-count").textContent=shown.length+" of "+rows.length+" issues";
  $("#ipo-list").innerHTML=shown.map(card).join("");
  $("#empty").style.display=shown.length?"none":"block";
