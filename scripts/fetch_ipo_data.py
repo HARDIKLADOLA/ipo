@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-API_URL = "https://www.ipoguru.in/api/v1/ipos"
+API_URL = "https://www.ipoguru.in/api/v2/ipos"
 OUTPUT = Path("data/ipos.json")
 
 
