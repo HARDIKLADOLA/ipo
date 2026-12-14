@@ -53,15 +53,15 @@ function updateAllotmentButton(){
 }
 async function loadKfintechIssues(){
  const select=$("#allotment-ipo"); if(!select||!session)return;
- select.disabled=true;select.replaceChildren();const loading=document.createElement("option");loading.textContent="Loading KFintech IPO list…";select.append(loading);
+ select.disabled=true;select.replaceChildren();const loading=document.createElement("option");loading.textContent="Loading supported IPOs…";select.append(loading);
  try{
-  const data=await vault({action:"kfintech-list"});
-  kfintechIssues=data.issues||[];
+  const data=await vault({action:"registrar-list"});
+  registrarIssues=data.issues||[];
   select.replaceChildren();
   const first=document.createElement("option");first.value="";first.textContent=registrarIssues.length?"Choose an IPO":"No supported registrar IPOs currently listed";select.append(first);
-  for(const issue of kfintechIssues){const o=document.createElement("option");o.value=issue.name;o.textContent=issue.name;select.append(o);}
-  select.disabled=!kfintechIssues.length;updateAllotmentButton();
- }catch(e){select.replaceChildren();const o=document.createElement("option");o.value="";o.textContent="Could not load IPO list — retry";select.append(o);select.disabled=false;notice("KFintech IPO list: "+e.message,true);}
+  for(const issue of registrarIssues){const o=document.createElement("option");o.value=issue.registrar+"::"+issue.name;o.textContent=issue.name+" · "+issue.registrar;select.append(o);}
+  select.disabled=!registrarIssues.length;updateAllotmentButton();
+ }catch(e){select.replaceChildren();const o=document.createElement("option");o.value="";o.textContent="Could not load IPO list — retry";select.append(o);select.disabled=false;notice("IPO list: "+e.message,true);}
 }
 let syncRevision=0;
 async function sync(next){
@@ -73,7 +73,7 @@ async function sync(next){
   $("#account-email").textContent=next.user.email||"Signed in";
   const pan=$("#allotment-pan"),ipo=$("#allotment-ipo");
   if(pan){pan.replaceChildren();const p=document.createElement("option");p.value="";p.textContent="Loading saved PANs…";pan.append(p);pan.disabled=true;}
-  if(ipo){ipo.replaceChildren();const p=document.createElement("option");p.value="";p.textContent="Loading KFintech IPOs…";ipo.append(p);ipo.disabled=true;}
+  if(ipo){ipo.replaceChildren();const p=document.createElement("option");p.value="";p.textContent="Loading supported IPOs…";ipo.append(p);ipo.disabled=true;}
   updateAllotmentButton();
   await loadCards();
   if(revision!==syncRevision)return;
@@ -104,6 +104,7 @@ $("#allotment-ipo").addEventListener("change",updateAllotmentButton);
 $("#allotment-pan").addEventListener("change",updateAllotmentButton);
 $("#allotment-check").addEventListener("click",async()=>{
  const ipoName=$("#allotment-ipo").value,panCardId=$("#allotment-pan").value,button=$("#allotment-check"),result=$("#allotment-result");
+ const [registrar,selectedIpo]=ipoName.split("::");
  if(!session){notice("Please sign in first.",true);return;}
  if(!ipoName||!panCardId)return;
  const [registrar,selectedIpo]=ipoName.split("::");\n if(!registrar||!selectedIpo)return;\n if(!confirm("Send the selected saved PAN to "+registrar+" now to check "+selectedIpo+"? This will only check this selected PAN and IPO."))return;
