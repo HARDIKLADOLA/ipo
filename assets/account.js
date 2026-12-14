@@ -196,7 +196,7 @@ async function loadKfintechIssues(){
  try{
   await loadRegistrarDirectory();
   refreshAllotmentIpoOptions();
- }catch(e){select.replaceChildren();const o=document.createElement("option");o.value="";o.textContent="Could not load registrar directory — retry";select.append(o);select.disabled=false;notice("IPO directory: "+e.message,true);}
+ }catch(e){refreshAllotmentIpoOptions();if(!select.options.length){select.replaceChildren();const o=document.createElement("option");o.value="";o.textContent="Registrar directory unavailable — IPOs shown as unconfirmed";select.append(o);}select.disabled=!select.options.length;notice("Registrar directory: "+e.message,true);}
 }
 let syncRevision=0;
 async function sync(next){
