@@ -104,10 +104,11 @@ $("#allotment-ipo").addEventListener("change",updateAllotmentButton);
 $("#allotment-pan").addEventListener("change",updateAllotmentButton);
 $("#allotment-check").addEventListener("click",async()=>{
  const ipoName=$("#allotment-ipo").value,panCardId=$("#allotment-pan").value,button=$("#allotment-check"),result=$("#allotment-result");
- const [registrar,selectedIpo]=ipoName.split("::");
  if(!session){notice("Please sign in first.",true);return;}
  if(!ipoName||!panCardId)return;
- const [registrar,selectedIpo]=ipoName.split("::");\n if(!registrar||!selectedIpo)return;\n if(!confirm("Send the selected saved PAN to "+registrar+" now to check "+selectedIpo+"? This will only check this selected PAN and IPO."))return;
+ const [registrar,selectedIpo]=ipoName.split("::");
+ if(!registrar||!selectedIpo)return;
+ if(!confirm("Send the selected saved PAN to "+registrar+" now to check "+selectedIpo+"? This will only check this selected PAN and IPO."))return;
  button.disabled=true;button.textContent="Checking securely…";result.hidden=true;
  try{
   const data=await vault({action:registrar==="MUFG Intime"?"check-mufg":"check-kfintech",panCardId,ipoName:selectedIpo});
@@ -115,7 +116,7 @@ $("#allotment-check").addEventListener("click",async()=>{
   const statusText={allotted:"Shares allotted",not_allotted:"No shares allotted",not_applied:"No application found",lookup_failed:"Could not verify"}[data.status]||"Status unavailable";
   result.replaceChildren();
   const heading=document.createElement("strong");heading.textContent=statusText;
-  const detail=document.createElement("div");detail.textContent=data.message||"KFintech returned a result.";
+  const detail=document.createElement("div");detail.textContent=data.message||"Registrar returned a result.";
   const meta=document.createElement("small");meta.textContent=(data.ipo||selectedIpo)+" · "+(data.registrar||registrar)+" · PAN ending "+(data.pan_last4||"••••")+" · "+new Date(data.checked_at||Date.now()).toLocaleString("en-IN");
   result.append(heading,detail,meta);
   if(data.shares_allotted!==null&&data.shares_allotted!==undefined){const shares=document.createElement("div");shares.textContent="Shares allotted: "+data.shares_allotted;result.append(shares);}
