@@ -282,8 +282,16 @@ document.addEventListener("click",async event=>{
  const ipoName=button.dataset.ipoName||"";
  const issue=findRegistrarIssue(ipoName);
  if(!issue){
-  showPanelMessage("This IPO is not currently present in the live lists from KFintech, MUFG, Skyline, Purva, Maashitla or Bigshare. The registrar may not have published its result yet, or this IPO may use another registrar. No result was assumed.");
-  appendRegistrarFallbackLinks(panel);
+  const documentRegistrar=button.dataset.registrar||"";
+  if(documentRegistrar){
+   showPanelMessage((button.dataset.registrarDocument==="true"?"The official offer document identifies ":"The available registrar evidence identifies ")+documentRegistrar+", but its live issue ID is not available in the registrar catalogue yet. No automatic lookup was attempted and no result was assumed.");
+   const url=registrarPortal(documentRegistrar);
+   if(url){const link=document.createElement("a");link.href=url;link.target="_blank";link.rel="noopener";link.textContent="Open official "+documentRegistrar+" portal";panel.append(link);}
+   appendRegistrarFallbackLinks(panel);
+  }else{
+   showPanelMessage("This IPO is not currently present in the live registrar catalogues, and no reliable registrar match was found in its offer document. No result was assumed.");
+   appendRegistrarFallbackLinks(panel);
+  }
   return;
  }
  const action=registrarAction(issue.registrar);
