@@ -99,7 +99,7 @@ function render(){
  $("#ipo-list").innerHTML=shown.map(card).join("");
  $("#empty").style.display=shown.length?"none":"block";
 }
-$("[data-filter]").forEach(b=>b.addEventListener("click",()=>{$("[data-filter]").forEach(x=>x.classList.remove("active"));b.classList.add("active");filter=b.dataset.filter;render()}));
+$$("[data-filter]").forEach(b=>b.addEventListener("click",()=>{$$("[data-filter]").forEach(x=>x.classList.remove("active"));b.classList.add("active");filter=b.dataset.filter;render()}));
 $("#search-toggle").addEventListener("click",()=>{const box=$("#search-control"),open=box.classList.toggle("expanded");$("#search-toggle").setAttribute("aria-label",open?"Close search":"Open search");if(open)$("#search").focus();else{$("#search").value="";render()}});
 ["#search","#type","#sort"].forEach(s=>$(s).addEventListener(s==="#search"?"input":"change",render));
 fetch("./data/ipos.json?"+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("IPO data could not be loaded");return r.json()}).then(data=>{
