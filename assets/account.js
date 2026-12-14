@@ -136,10 +136,12 @@ $("#allotment-check").addEventListener("click",async()=>{
  if(!ipoName||!panCardId)return;
  const [registrar,selectedIpo]=ipoName.split("::");
  if(!registrar||!selectedIpo)return;
+ const action=registrarAction(registrar);
+ if(!action){result.replaceChildren();result.dataset.state="warning";const message=document.createElement("div");message.textContent=registrar+" currently requires manual verification (for example, CAPTCHA). IPO Radar will not bypass it or send your PAN automatically.";result.append(message);const url=registrarPortal(registrar);if(url){const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.textContent="Open official "+registrar+" portal";result.append(a);}result.hidden=false;return;}
  if(!confirm("Send the selected saved PAN to "+registrar+" now to check "+selectedIpo+"? This will only check this selected PAN and IPO."))return;
  button.disabled=true;button.textContent="Checking securely…";result.hidden=true;
  try{
-  const data=await vault({action:registrarAction(registrar),panCardId,ipoName:selectedIpo});
+  const data=await vault({action,panCardId,ipoName:selectedIpo});
   result.dataset.state=data.status==="allotted"?"success":data.status==="not_allotted"?"warning":data.status==="lookup_failed"?"error":"success";
   const statusText={allotted:"SHARES ALLOTTED",not_allotted:"NOT ALLOTTED",not_applied:"NO APPLICATION FOUND",lookup_failed:"COULD NOT VERIFY"}[data.status]||"STATUS UNAVAILABLE";
   result.replaceChildren();
