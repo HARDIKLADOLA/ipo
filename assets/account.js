@@ -118,6 +118,20 @@ async function loadRegistrarDirectory(){
  }
  return registrarLoadPromise;
 }
+async function loadOfficialDocumentRegistrars(names){
+ const unique=[...new Set((names||[]).map(x=>String(x||"").trim()).filter(Boolean))].slice(0,40);
+ if(!unique.length)return;
+ try{
+  const {data,error}=await supabase.functions.invoke("pan-vault",{body:{action:"official-document-registrars",names:unique}});
+  if(error)throw new Error(error.message||"SEBI offer-document lookup unavailable.");
+  if(data?.error)throw new Error(data.error);
+  window.dispatchEvent(new CustomEvent("ipo-offer-documents-updated",{detail:{documents:data?.documents||{},loaded:true,source:"SEBI"}}));
+ }catch(error){
+  window.dispatchEvent(new CustomEvent("ipo-offer-documents-updated",{detail:{documents:{},loaded:false,error:error.message||"SEBI document lookup unavailable."}}));
+ }
+}
+window.addEventListener("ipo-data-loaded",event=>{loadOfficialDocumentRegistrars(event.detail?.names||[]);});
+
 async function loadKfintechIssues(){
  const select=$("#allotment-ipo"); if(!select||!session)return;
  select.disabled=true;select.replaceChildren();const loading=document.createElement("option");loading.textContent="Loading supported IPOs…";select.append(loading);
