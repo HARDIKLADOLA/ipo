@@ -112,8 +112,8 @@ $("#allotment-check").addEventListener("click",async()=>{
  button.disabled=true;button.textContent="Checking securely…";result.hidden=true;
  try{
   const data=await vault({action:registrar==="MUFG Intime"?"check-mufg":"check-kfintech",panCardId,ipoName:selectedIpo});
-  result.dataset.state=data.status==="allotted"?"success":data.status==="lookup_failed"?"error":"success";
-  const statusText={allotted:"Shares allotted",not_allotted:"No shares allotted",not_applied:"No application found",lookup_failed:"Could not verify"}[data.status]||"Status unavailable";
+  result.dataset.state=data.status==="allotted"?"success":data.status==="not_allotted"?"warning":data.status==="lookup_failed"?"error":"success";
+  const statusText={allotted:"SHARES ALLOTTED",not_allotted:"NOT ALLOTTED",not_applied:"NO APPLICATION FOUND",lookup_failed:"COULD NOT VERIFY"}[data.status]||"STATUS UNAVAILABLE";
   result.replaceChildren();
   const heading=document.createElement("strong");heading.textContent=statusText;
   const detail=document.createElement("div");detail.textContent=data.message||"Registrar returned a result.";
@@ -131,6 +131,13 @@ $("#allotment-check").addEventListener("click",async()=>{
     ["Securities Allotted",application.securities_allotted],
     ["Amount Adjusted",application.amount_adjusted]
    ];
+   const raw=application.all_fields&&typeof application.all_fields==="object"?application.all_fields:{};
+   for(const [key,value] of Object.entries(raw)){
+    const normalized=key.toLowerCase().replace(/[^a-z0-9]/g,"");
+    if(/^(category|applicationcategory|bidcategory|applicantname|soleapplicant|firstapplicant|nameofapplicant|securitiesapplied|sharesapplied|appliedshares|noofsharesapplied|quantityapplied|bidquantity|cutoffprice|cutoff|bidprice|offerprice|securitiesallotted|sharesallotted|allottedshares|alloteds?hares|noofsharesallotted|amountadjusted|adjustedamount|amountblocked|amountdebited)$/.test(normalized))continue;
+    const label=key.replace(/[_-]+/g," ").replace(/([a-z])([A-Z])/g,"$1 $2").replace(/\\b\\w/g,c=>c.toUpperCase());
+    rows.push([label,value]);
+   }
    for(const [label,value] of rows){if(value===null||value===undefined||value==="")continue;const tr=document.createElement("tr");const th=document.createElement("th");th.textContent=label;const td=document.createElement("td");td.textContent=String(value);tr.append(th,td);table.append(tr);}
    if(table.rows.length)section.append(table);
    result.append(section);
