@@ -675,7 +675,20 @@ $("[data-filter]").forEach(b=>b.addEventListener("click",()=>{$("[data-filter]")
 $("[data-board]").forEach(b=>b.addEventListener("click",()=>{$("[data-board]").forEach(x=>{x.classList.remove("active");x.setAttribute("aria-pressed","false")});b.classList.add("active");b.setAttribute("aria-pressed","true");boardFilter=b.dataset.board;render()}));
 $("#search-toggle").addEventListener("click",()=>{const box=$("#search-control"),open=box.classList.toggle("expanded");$("#search-toggle").setAttribute("aria-label",open?"Close search":"Open search");$("#search-toggle").setAttribute("aria-expanded",String(open));if(open)$("#search").focus();else{$("#search").value="";render()}});
 ["#search","#sort"].forEach(s=>$(s).addEventListener(s==="#search"?"input":"change",render));
-fetch("./data/ipos.json?"+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Data file returned HTTP "+r.status);return r.json()}).then(data=>{
+async function loadIpoFeed(){
+ const candidates=[new URL("data/ipos.json",document.baseURI).href,new URL("/ipo/data/ipos.json",location.origin).href];
+ let lastError=null;
+ for(const baseUrl of [...new Set(candidates)]){
+  try{
+   const response=await fetch(baseUrl+(baseUrl.includes("?")?"&":"?")+"v="+Date.now(),{cache:"no-store",headers:{Accept:"application/json"}});
+   if(!response.ok)throw Error("IPO data request failed (HTTP "+response.status+").");
+   const body=await response.text();
+   try{return JSON.parse(body)}catch(_){throw Error("The IPO data URL returned a page instead of JSON: "+baseUrl)}
+  }catch(error){lastError=error}
+ }
+ throw lastError||Error("Unable to reach the IPO data feed.");
+}
+loadIpoFeed().then(data=>{
  const records=Array.isArray(data)?data:data&&Array.isArray(data.data)?data.data:null;
  if(!records||records.length===0)throw Error("The IPO data feed is empty or has an unexpected format.");
  if(records.some(x=>!x||typeof x!=="object"||Array.isArray(x)||![x.name,x.display_name,x.slug,x.id].some(has)))throw Error("The IPO data contains an invalid record. The previous published data should be restored.");
