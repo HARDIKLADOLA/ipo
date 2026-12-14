@@ -41,6 +41,33 @@ async function decrypt(value: string, bytes: Uint8Array) {
   return new TextDecoder().decode(plain);
 }
 
+
+async function kfintechCatalogue() {
+ const page=await fetch("https://ipostatus.kfintech.com/",{headers:{"User-Agent":"Mozilla/5.0 IPO-Radar/1.0","Accept":"text/html"},signal:AbortSignal.timeout(12000)});
+ if(!page.ok)throw new Error("KFintech portal is unavailable.");
+ const html=await page.text(),match=html.match(/(?:\.\/)?(static\/js\/main\.[A-Za-z0-9]+\.js)/);
+ if(!match)throw new Error("KFintech IPO catalogue script could not be found.");
+ const bundle=await fetch(new URL(match[1],"https://ipostatus.kfintech.com/"),{headers:{"User-Agent":"Mozilla/5.0 IPO-Radar/1.0","Accept":"application/javascript"},signal:AbortSignal.timeout(12000)});
+ if(!bundle.ok)throw new Error("KFintech IPO catalogue is unavailable.");
+ const source=await bundle.text(),marker='"clientId"';let idx=source.indexOf(marker);
+ while(idx>=0){
+  const start=source.lastIndexOf("[",idx);
+  if(start>=0){
+   let depth=0,quoted=false,escaped=false;
+   for(let pos=start;pos<source.length;pos++){
+    const ch=source[pos];
+    if(quoted){if(escaped)escaped=false;else if(ch==="\\")escaped=true;else if(ch==='"')quoted=false;continue;}
+    if(ch==='"')quoted=true;else if(ch==="[")depth++;else if(ch==="]"&&--depth===0){
+     try{const parsed=JSON.parse(source.slice(start,pos+1));if(Array.isArray(parsed)){const issues=parsed.filter((x:any)=>x&&typeof x==="object"&&x.clientId&&x.name).map((x:any)=>({name:String(x.name).trim()}));if(issues.length)return issues;}}catch{}
+     break;
+    }
+   }
+  }
+  idx=source.indexOf(marker,idx+1);
+ }
+ throw new Error("KFintech IPO catalogue format changed.");
+}
+
 Deno.serve(async req => {
   if (req.method === "OPTIONS") return new Response("ok", { headers });
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
@@ -68,6 +95,10 @@ Deno.serve(async req => {
       const fingerprint = await hmac(sample, hashKey);
       if (recovered !== sample || !fingerprint) return reply({ error: "Encryption self-test failed." }, 500);
       return reply({ self_test: "passed", encryption: "passed", fingerprint: "passed", stored: false });
+    }
+    if (body.action === "kfintech-list") {
+      const issues = await kfintechCatalogue();
+      return reply({ issues });
     }
     if (body.action === "list") {
       const { data, error } = await admin.from("pan_cards").select("id,label,pan_last4,created_at").eq("user_id", userId).order("created_at", { ascending: false });
