@@ -9,6 +9,7 @@ const modal = $("#account-modal"), status = $("#account-status");
 const authView = $("#account-auth"), userView = $("#account-user");
 const loginForm = $("#account-login-form"), signupForm = $("#account-signup-form"), panForm = $("#pan-save-form");
 const cardsList = $("#saved-pan-list");
+const googleButton = $("#google-signin");
 let session = null;
 function notice(text, error=false) { status.textContent=text; status.dataset.state=error?"error":"success"; status.hidden=!text; }
 function busy(form, value) { const b=form.querySelector('[type="submit"]'); b.disabled=value; b.textContent=value?"Please wait…":b.dataset.label; }
@@ -40,6 +41,7 @@ modal.addEventListener("click",e=>{if(e.target===modal)close();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)close();});
 $("#auth-mode-login").addEventListener("click",()=>{loginForm.hidden=false;signupForm.hidden=true;$("#auth-mode-login").classList.add("active");$("#auth-mode-signup").classList.remove("active");notice("");});
 $("#auth-mode-signup").addEventListener("click",()=>{loginForm.hidden=true;signupForm.hidden=false;$("#auth-mode-signup").classList.add("active");$("#auth-mode-login").classList.remove("active");notice("");});
+googleButton.addEventListener("click",async()=>{googleButton.disabled=true;notice("");try{const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:"https://hardikladola.github.io/ipo/"}});if(error)throw error;}catch(err){notice(err.message||"Google sign-in could not start.",true);googleButton.disabled=false;}});
 loginForm.addEventListener("submit",async e=>{e.preventDefault();busy(loginForm,true);notice("");try{const {error}=await supabase.auth.signInWithPassword({email:$("#login-email").value.trim(),password:$("#login-password").value});if(error)throw error;const {data}=await supabase.auth.getSession();await sync(data.session);notice("Signed in successfully.");}catch(err){notice(err.message||"Sign-in failed.",true);}finally{busy(loginForm,false);}});
 signupForm.addEventListener("submit",async e=>{e.preventDefault();busy(signupForm,true);notice("");try{const {error}=await supabase.auth.signUp({email:$("#signup-email").value.trim(),password:$("#signup-password").value,options:{emailRedirectTo:"https://hardikladola.github.io/ipo/"}});if(error)throw error;loginForm.hidden=false;signupForm.hidden=true;notice("Registration started. Check your email to confirm your account.");}catch(err){notice(err.message||"Registration failed.",true);}finally{busy(signupForm,false);}});
 $("#account-reset").addEventListener("click",async()=>{const email=$("#login-email").value.trim();if(!email)return notice("Enter your email address first.",true);try{const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:"https://hardikladola.github.io/ipo/"});if(error)throw error;notice("Password reset email requested.");}catch(e){notice(e.message,true);}});
