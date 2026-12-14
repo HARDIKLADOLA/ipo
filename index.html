@@ -39,6 +39,13 @@ header{margin:0 -1px;padding:0 2px;background:color-mix(in srgb,var(--bg) 72%,tr
 .empty{background:var(--surface);border-color:var(--line);backdrop-filter:blur(16px)}footer{padding:16px 0 22px}
 @media(max-width:650px){.shell{width:calc(100% - 24px)}.intro{display:block;padding:22px 0 14px}.intro h1{font-size:31px}.intro p{font-size:12px;max-width:330px}.updated{display:inline-flex;margin-top:12px}.stats{gap:8px;margin-bottom:23px}.stat{padding:13px 14px;border-radius:15px}.stat-value{font-size:27px}.stat-label{font-size:10px}.stat-hint{font-size:9px}.section-title h2{font-size:20px}.controls{gap:6px}.board-tabs{flex:1;justify-content:center}.board-tab{padding:8px 9px;font-size:10px}.tabs{width:100%;overflow-x:auto;justify-content:flex-start}.tab{flex:0 0 auto;padding:8px 11px}.ipo-main{padding:13px}.company-logo{width:39px;height:39px}.company-name{font-size:14px}.quick{padding-left:0;gap:7px;margin:12px 0 10px}.datum small{font-size:9px}.datum strong{font-size:11px}.gmp-row{padding-left:0}.details summary{padding:11px 13px}.detail-body{padding:0 13px 14px}.tools{grid-template-columns:1fr;margin:20px 0}.tool{padding:16px}.tool p{font-size:11px}}
 @media(max-width:380px){.intro h1{font-size:28px}.stat{padding:11px}.board-tab{padding:7px 7px;font-size:9px}.quick{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:11px}.company-name{max-width:175px}}
+
+/* Compact top fold: prioritize the IPO list over promotional copy */
+.intro{display:flex;align-items:center;padding:7px 0 9px;margin:0;min-height:0}.intro-copy{display:none}.updated{margin:0;padding:5px 9px;font-size:9px;border-radius:99px;box-shadow:none;background:var(--surface);backdrop-filter:blur(16px)}.live-dot{width:6px;height:6px;box-shadow:none}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 14px}.stat{padding:9px 12px;border-radius:13px;box-shadow:none;min-height:0}.stat:after{width:70px;height:70px;right:-28px;top:-38px}.stat-top{min-height:0}.stat-label{font-size:10px}.stat-icon{display:none}.stat-value{font-size:23px;margin-top:3px}.stat-hint{display:none}
+.section-title{margin:0 0 7px;align-items:center}.section-title .eyebrow{display:none}.section-title h2{font-size:17px;margin:0}.count{padding:4px 8px;font-size:9px;box-shadow:none}
+.controls{margin-bottom:6px;gap:6px}.tabs{margin-bottom:9px;padding:3px}.tab{padding:6px 10px;font-size:10px}.board-tabs{padding:3px}.board-tab{padding:6px 9px;font-size:10px}.search-toggle,.select{height:33px}.search-toggle{width:33px}.search-control.expanded input{height:33px}
+@media(max-width:650px){.intro{padding:5px 0 7px}.stats{gap:6px;margin-bottom:11px}.stat{padding:8px 10px;border-radius:11px}.stat-label{font-size:9px}.stat-value{font-size:21px}.section-title{margin-bottom:6px}.section-title h2{font-size:16px}.controls{gap:5px;margin-bottom:6px}.tabs{margin-bottom:8px}.tab{padding:6px 9px;font-size:9px}.board-tab{padding:6px 8px;font-size:9px}}
 </style>
 </head>
 <body>
@@ -48,16 +55,13 @@ header{margin:0 -1px;padding:0 2px;background:color-mix(in srgb,var(--bg) 72%,tr
 <div class="head-right"><a href="#ipos">IPOs</a><a href="#allotment">Allotment</a><a href="#about">About</a><button class="theme" id="theme" aria-label="Toggle dark mode">◐</button></div>
 </header>
 <main>
-<section class="intro">
-<div class="intro-copy"><div class="eyebrow">INDIAN IPO TRACKER</div><h1>Invest with clarity.</h1><p>Check IPO dates, price, minimum investment and listing updates in one place.</p></div>
-<div class="updated"><span class="live-dot"></span><span id="updated">Connecting to IPO data…</span></div>
-</section>
+<section class="intro"><div class="updated"><span class="live-dot"></span><span id="updated">Loading IPO data…</span></div></section>
 <section class="stats" aria-label="IPO counts">
-<div class="stat"><div class="stat-top"><div class="stat-label">Upcoming IPOs</div><span class="stat-icon">↗</span></div><div class="stat-value" id="upcoming-count">—</div><div class="stat-hint">Not open for applications yet</div></div>
-<div class="stat"><div class="stat-top"><div class="stat-label">Open for application</div><span class="stat-icon">●</span></div><div class="stat-value" id="open-count">—</div><div class="stat-hint">Check dates before applying</div></div>
+<div class="stat"><div class="stat-top"><div class="stat-label">Upcoming</div></div><div class="stat-value" id="upcoming-count">—</div></div>
+<div class="stat"><div class="stat-top"><div class="stat-label">Open now</div></div><div class="stat-value" id="open-count">—</div></div>
 </section>
 <section id="ipos">
-<div class="section-title"><div><div class="eyebrow">EXPLORE THE MARKET</div><h2>Find an IPO</h2></div><div class="count" id="result-count"></div></div>
+<div class="section-title"><div><h2>IPOs</h2></div><div class="count" id="result-count"></div></div>
 <div class="controls"><div class="search-control" id="search-control"><button class="search-toggle" id="search-toggle" aria-label="Open search" title="Search">⌕</button><input id="search" type="search" placeholder="Search IPOs…" aria-label="Search IPOs"></div><div class="board-tabs" role="group" aria-label="IPO category"><button class="board-tab active" data-board="all">All</button><button class="board-tab" data-board="mainboard">Mainboard</button><button class="board-tab" data-board="sme">SME</button></div><select class="select" id="sort" aria-label="Sort IPOs"><option value="date">Date</option><option value="name">Name</option><option value="gmp">GMP ↓</option></select></div>
 <div class="tabs" role="group" aria-label="Filter IPO status"><button class="tab active" data-filter="upcoming">Upcoming <span data-count="upcoming"></span></button><button class="tab" data-filter="open">Open <span data-count="open"></span></button><button class="tab" data-filter="allotted">Allotted <span data-count="allotted"></span></button><button class="tab" data-filter="listed">Listed <span data-count="listed"></span></button><button class="tab" data-filter="closed">Closed <span data-count="closed"></span></button><button class="tab" data-filter="all">All IPOs <span data-count="all"></span></button></div>
 <div class="list" id="ipo-list"></div><div class="empty" id="empty"><strong>No IPOs found</strong><span>Try a different search or filter.</span></div>
