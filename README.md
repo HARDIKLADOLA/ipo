@@ -89,8 +89,8 @@ This checks the published IPO data structure, duplicate identifiers, date/numeri
 
 ## Before public launch
 
-- [ ] Add `IPOGURU_API_KEY` and run the data-refresh workflow successfully.
-- [ ] Confirm the PAN encryption and HMAC secrets exist in Supabase.
+- [ ] Add `IPOGURU_API_KEY` and run the data-refresh workflow successfully. The repository currently has no recorded successful run of this new refresh workflow; the checked-in IPO snapshot may therefore become stale until this is completed.
+- [ ] Confirm the PAN encryption and HMAC secrets exist in Supabase.\n- [ ] Enable leaked-password protection in Supabase Auth → Security / Password settings. The current Supabase security advisory reports this protection is disabled.
 - [ ] Confirm the secure PAN migration is applied.
 - [ ] Test email sign-up, email login, Google login, sign-out, and password recovery.
 - [ ] Test adding, listing, and deleting a saved PAN using a consenting PAN owner.
