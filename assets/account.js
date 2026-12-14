@@ -193,17 +193,35 @@ document.addEventListener("click",async event=>{
  const button=event.target.closest(".ipo-allotment-check");
  if(!button)return;
  event.preventDefault();event.stopPropagation();
- if(!session){notice("Sign in to check allotment using your saved PAN cards.",true);return;}
- const ipoName=button.dataset.ipoName||"";
- const issue=findRegistrarIssue(ipoName);
- if(!issue){notice("This IPO is not currently available in the live KFintech / MUFG registrar lists.",true);return;}
- const eligible=savedPanCards.filter(card=>card.owner_consent===true);
- if(!eligible.length){notice("No saved PAN card with recorded owner permission is available.",true);return;}
- if(!confirm("Check "+issue.name+" against all "+eligible.length+" saved PAN card(s) with recorded owner permission? Each selected PAN will be sent securely to "+issue.registrar+" for this IPO only."))return;
  const card=button.closest(".compact-ipo"),panel=card?.querySelector(".ipo-allotment-results");
  if(!panel)return;
+ const showPanelMessage=(message,state="error")=>{
+  panel.replaceChildren();panel.hidden=false;
+  const p=document.createElement("p");p.className="ipo-check-progress";p.dataset.state=state;p.textContent=message;panel.append(p);
+ };
+ if(!session){
+  showPanelMessage("Sign in first, then save PAN cards with owner permission to run this check.");
+  modal.hidden=false;document.body.classList.add("account-open");
+  notice("Please sign in to check allotment using your saved PAN cards.",true);
+  return;
+ }
+ const ipoName=button.dataset.ipoName||"";
+ const issue=findRegistrarIssue(ipoName);
+ if(!issue){
+  showPanelMessage("Automatic lookup is not currently available for this IPO. It was not found in the live KFintech or MUFG registrar lists. No allotment result was assumed.");
+  return;
+ }
+ const eligible=savedPanCards.filter(card=>card.owner_consent===true);
+ if(!eligible.length){
+  showPanelMessage("No saved PAN card with recorded owner permission is available. Add the PAN cards in My account.");
+  modal.hidden=false;document.body.classList.add("account-open");
+  notice("Save a PAN card with owner permission before checking allotment.",true);
+  return;
+ }
+ if(!confirm("Check "+issue.name+" against all "+eligible.length+" saved PAN card(s) with recorded owner permission? Each saved PAN will be sent securely to "+issue.registrar+" for this IPO only."))return;
  panel.replaceChildren();panel.hidden=false;button.disabled=true;
- const original=button.textContent;button.textContent="Checking 0/"+eligible.length+"…";
+ const original=button.textContent;let failed=0,completed=0;
+ button.textContent="Checking 0/"+eligible.length+"…";
  try{
   for(let i=0;i<eligible.length;i++){
    const saved=eligible[i];
@@ -211,11 +229,14 @@ document.addEventListener("click",async event=>{
    await wait(5200);
    try{
     const data=await vault({action:issue.registrar==="MUFG Intime"?"check-mufg":"check-kfintech",panCardId:saved.id,ipoName:issue.name});
-    progress.remove();appendAllotmentResult(panel,data,saved);
-   }catch(error){progress.textContent=saved.label+" · Check failed: "+(error.message||"Registrar lookup failed.");}
+    progress.remove();appendAllotmentResult(panel,data,saved);completed++;
+    if(data.status==="lookup_failed")failed++;
+   }catch(error){failed++;progress.textContent=saved.label+" · Could not verify: "+(error.message||"Registrar lookup failed.");}
    button.textContent="Checking "+(i+1)+"/"+eligible.length+"…";
   }
-  const done=document.createElement("p");done.className="ipo-check-complete";done.textContent="Completed checks for "+eligible.length+" saved PAN card(s).";panel.append(done);
+  const done=document.createElement("p");done.className="ipo-check-complete";
+  done.textContent="Finished checking "+eligible.length+" saved PAN card(s): "+(completed-failed)+" verified result(s), "+failed+" could not be verified.";
+  panel.append(done);
  }finally{button.disabled=false;button.textContent=original;}
 });
 
