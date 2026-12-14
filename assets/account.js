@@ -18,7 +18,17 @@ function busy(form, value) { const b=form.querySelector('[type="submit"]'); b.di
 for (const form of [loginForm,signupForm,panForm]) form.querySelector('[type="submit"]').dataset.label=form.querySelector('[type="submit"]').textContent;
 async function vault(body) {
  const {data,error}=await supabase.functions.invoke("pan-vault",{body});
- if(error) throw new Error(error.message||"Secure PAN service unavailable.");
+ if(error){
+  let detail="";
+  try{
+   const response=error.context;
+   if(response&&typeof response.clone==="function"){
+    const payload=await response.clone().json();
+    detail=payload?.error||payload?.message||payload?.msg||"";
+   }
+  }catch{}
+  throw new Error(detail||error.message||"Secure PAN service unavailable.");
+ }
  if(data?.error) throw new Error(data.error);
  return data;
 }
