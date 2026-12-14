@@ -108,7 +108,7 @@ def main():
         fail("index.html contains literal escaped newline sequences; use actual line breaks in markup")
 
     # Parse every inline script and the account module with Node, without executing them.
-    scripts = re.findall(r"<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>", html, flags=re.I)
+    scripts = re.findall(r"<script(?:\s[^>]*)?>([\s\S]*?)</script>", html, flags=re.I)
     for i, script in enumerate(scripts):
         if not script.strip():
             continue
