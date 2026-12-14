@@ -220,7 +220,7 @@ document.addEventListener("click",async event=>{
  }
  if(!confirm("Check "+issue.name+" against all "+eligible.length+" saved PAN card(s) with recorded owner permission? Each saved PAN will be sent securely to "+issue.registrar+" for this IPO only."))return;
  panel.replaceChildren();panel.hidden=false;button.disabled=true;
- const original=button.textContent;let failed=0,completed=0;
+ const original=button.textContent;let failed=0,verifiedResults=0;
  button.textContent="Checking 0/"+eligible.length+"…";
  try{
   for(let i=0;i<eligible.length;i++){
@@ -229,13 +229,13 @@ document.addEventListener("click",async event=>{
    await wait(5200);
    try{
     const data=await vault({action:issue.registrar==="MUFG Intime"?"check-mufg":"check-kfintech",panCardId:saved.id,ipoName:issue.name});
-    progress.remove();appendAllotmentResult(panel,data,saved);completed++;
-    if(data.status==="lookup_failed")failed++;
+    progress.remove();appendAllotmentResult(panel,data,saved);
+    if(data.status==="lookup_failed")failed++;else verifiedResults++;
    }catch(error){failed++;progress.textContent=saved.label+" · Could not verify: "+(error.message||"Registrar lookup failed.");}
    button.textContent="Checking "+(i+1)+"/"+eligible.length+"…";
   }
   const done=document.createElement("p");done.className="ipo-check-complete";
-  done.textContent="Finished checking "+eligible.length+" saved PAN card(s): "+(completed-failed)+" verified result(s), "+failed+" could not be verified.";
+  done.textContent="Finished checking "+eligible.length+" saved PAN card(s): "+verifiedResults+" verified result(s), "+failed+" could not be verified.";
   panel.append(done);
  }finally{button.disabled=false;button.textContent=original;}
 });
