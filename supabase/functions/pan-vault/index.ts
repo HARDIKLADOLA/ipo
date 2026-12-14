@@ -259,16 +259,20 @@ async function sebiOfferDocumentRegistrar(companyName:string,listingHtml?:string
   const normalized=normalizeDocumentCompany(title);
   if(title&&normalized&&target.length>=6&&(normalized.includes(target)||target.includes(normalized))&&/\b(?:RHP|DRHP|red herring|prospectus)\b/i.test(title)){
    const url=new URL(m[1],listingUrl);
-   if(url.hostname==="www.sebi.gov.in"&&url.pathname.startsWith("/filings/"))candidates.push({title,url:url.toString()});
+   if(url.hostname==="www.sebi.gov.in"&&(url.pathname.startsWith("/filings/")||/\.pdf$/i.test(url.pathname)||url.pathname==="/web/"))candidates.push({title,url:url.toString()});
   }
  }
  const unique=[...new Map(candidates.map(x=>[x.url,x])).values()];
  if(!unique.length)return {status:"not_found",source:"SEBI",checked_at:new Date().toISOString()};
  for(const item of unique.slice(0,3)){
-  const page=await fetch(item.url,{headers:{"User-Agent":"Mozilla/5.0 IPO-Radar/1.0","Accept":"text/html"},signal:AbortSignal.timeout(12000)});
-  if(!page.ok)continue;
-  const pageHtml=await page.text();
-  const pdfLinks=[...pageHtml.matchAll(/href=["']([^"']+\.pdf(?:\?[^"']*)?)["']/gi)].map(m=>new URL(m[1],item.url)).filter(u=>["www.sebi.gov.in","www.bseindia.com","www.nseindia.com","nsearchives.nseindia.com"].includes(u.hostname));
+  let pdfLinks:URL[]=[];
+  if(/\.pdf(?:\?|$)/i.test(item.url))pdfLinks=[new URL(item.url)];
+  else{
+   const page=await fetch(item.url,{headers:{"User-Agent":"Mozilla/5.0 IPO-Radar/1.0","Accept":"text/html"},signal:AbortSignal.timeout(12000)});
+   if(!page.ok)continue;
+   const pageHtml=await page.text();
+   pdfLinks=[...pageHtml.matchAll(/href=["']([^"']+\.pdf(?:\?[^"']*)?)["']/gi)].map(m=>new URL(m[1],item.url)).filter(u=>["www.sebi.gov.in","www.bseindia.com","www.nseindia.com","nsearchives.nseindia.com"].includes(u.hostname));
+  }
   for(const pdfUrl of pdfLinks.slice(0,2)){
    try{
     const pdfResponse=await fetch(pdfUrl,{headers:{"User-Agent":"Mozilla/5.0 IPO-Radar/1.0","Accept":"application/pdf"},signal:AbortSignal.timeout(18000)});
