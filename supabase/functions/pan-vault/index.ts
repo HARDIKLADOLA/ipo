@@ -304,6 +304,31 @@ async function sebiOfferDocumentRegistrar(companyName:string,listingHtml?:string
  }
  return {status:"document_unreadable",source:"SEBI",filing_url:unique[0].url,checked_at:new Date().toISOString()};
 }
+type CatalogueCacheEntry={value:any[];at:number;pending?:Promise<any[]>};
+const catalogueCache=new Map<string,CatalogueCacheEntry>();
+async function cachedCatalogue(key:string,loader:()=>Promise<any[]>):Promise<any[]>{
+ const now=Date.now(),entry=catalogueCache.get(key);
+ if(entry&&entry.value.length&&now-entry.at<5*60*1000)return entry.value;
+ if(entry?.pending)return entry.pending;
+ const pending=loader().then(value=>{
+  catalogueCache.set(key,{value,at:Date.now()});
+  return value;
+ }).catch(error=>{
+  if(entry&&entry.value.length&&now-entry.at<30*60*1000)return entry.value;
+  catalogueCache.delete(key);
+  throw error;
+ });
+ catalogueCache.set(key,{value:entry?.value||[],at:entry?.at||0,pending});
+ try{return await pending;}
+ finally{
+  const current=catalogueCache.get(key);
+  if(current?.pending===pending){
+   delete current.pending;
+   catalogueCache.set(key,current);
+  }
+ }
+}
+
 async function officialDocumentRegistrarBatch(names:unknown[]){
  const list=[...new Set(names.map(x=>String(x||"").trim()).filter(x=>x.length>2))].slice(0,200);
  const results:Record<string,any>={};
@@ -341,7 +366,7 @@ Deno.serve(async req => {
       return reply({documents,source:"SEBI"});
     }
     if (body.action === "registrar-list") {
-      const [kf,mf,sk,pv,ma,bs]=await Promise.allSettled([kfintechCatalogue(),mufgCatalogue(),skylineCatalogue(),purvaCatalogue(),maashitlaCatalogue(),bigshareCatalogue()]);
+      const [kf,mf,sk,pv,ma,bs]=await Promise.allSettled([cachedCatalogue("kfintech",kfintechCatalogue),cachedCatalogue("mufg",mufgCatalogue),cachedCatalogue("skyline",skylineCatalogue),cachedCatalogue("purva",purvaCatalogue),cachedCatalogue("maashitla",maashitlaCatalogue),cachedCatalogue("bigshare",bigshareCatalogue)]);
       const issues=[
        ...(kf.status==="fulfilled"?kf.value.map((x:any)=>({name:x.name,registrar:"KFintech"})):[]),
        ...(mf.status==="fulfilled"?mf.value.map((x:any)=>({name:x.name,registrar:"MUFG Intime"})):[]),
@@ -385,7 +410,7 @@ Deno.serve(async req => {
       stage="decrypt-saved-pan-for-"+action;
       const pan=await decrypt(String(card.encrypted_pan),keyFromEnv("PAN_ENCRYPTION_KEY"));
       if(!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan))return reply({error:"Saved PAN could not be validated."},500);
-      const catalogue=action==="check-skyline"?await skylineCatalogue():action==="check-purva"?await purvaCatalogue():action==="check-bigshare"?await bigshareCatalogue():await maashitlaCatalogue();
+      const catalogue=await cachedCatalogue(action==="check-skyline"?"skyline":action==="check-purva"?"purva":action==="check-bigshare"?"bigshare":"maashitla",action==="check-skyline"?skylineCatalogue:action==="check-purva"?purvaCatalogue:action==="check-bigshare"?bigshareCatalogue:maashitlaCatalogue);
       const issue=findIssueByName(catalogue,ipoName);
       if(!issue)return reply({error:"This IPO is not currently in the selected registrar's live issue list. No result was assumed."},409);
       stage="request-"+action;
@@ -482,7 +507,7 @@ Deno.serve(async req => {
       const pan=await decrypt(String(card.encrypted_pan),keyFromEnv("PAN_ENCRYPTION_KEY"));
       if(!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan))return reply({error:"Saved PAN could not be validated."},500);
       stage="load-mufg-catalogue";
-      const catalogue=await mufgCatalogue();
+      const catalogue=await cachedCatalogue("mufg",mufgCatalogue);
       const issue=findIssueByName(catalogue,ipoName);
       if(!issue)return reply({error:"This IPO is not in MUFG Intime's live list. Refresh and choose again."},409);
       stage="request-mufg-result";
@@ -537,7 +562,7 @@ Deno.serve(async req => {
       const pan = await decrypt(String(card.encrypted_pan), keyFromEnv("PAN_ENCRYPTION_KEY"));
       if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan)) return reply({ error: "Saved PAN could not be validated." }, 500);
       stage = "load-kfintech-catalogue";
-      const catalogue = await kfintechCatalogue();
+      const catalogue = await cachedCatalogue("kfintech",kfintechCatalogue);
       stage = "match-selected-ipo";
       const issue = findIssueByName(catalogue,ipoName);
       if (!issue) return reply({ error: "This IPO is no longer in KFintech's live list. Refresh and choose again." }, 409);
