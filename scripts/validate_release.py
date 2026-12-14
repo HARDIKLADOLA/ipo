@@ -104,6 +104,8 @@ def main():
         fail("All IPOs must be the initially active status filter")
     if 'class="ipo-allotment-check"' not in html:
         fail("IPO cards are missing the allotment-check action")
+    if r"\n" in html:
+        fail("index.html contains literal escaped newline sequences; use actual line breaks in markup")
 
     # Parse every inline script and the account module with Node, without executing them.
     scripts = re.findall(r"<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>", html, flags=re.I)
