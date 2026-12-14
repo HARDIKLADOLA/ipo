@@ -411,7 +411,12 @@ function card(x){
  const allotmentText=allotmentDate?allotmentDate.day+" "+allotmentDate.month:null;
  const miniFacts=[fact("Issue size",issueSize),fact("Lot size",lotSize),fact("Min. investment",minInvestment),fact("Allotment",allotmentText)].filter(Boolean).join("");
  const miniFactsHtml=miniFacts?'<div class="ipo-mini-facts">'+miniFacts+'</div>':"";
-  const allotmentAction=has(x.name)?'<div class="ipo-allotment-action"><button type="button" class="ipo-allotment-check" data-ipo-name="'+esc(x.name)+'">Check Allotment</button><div class="ipo-allotment-results" hidden></div></div>':"";
+ const allotmentSignal=[x.allotment_status,x.allotment_result,x.allotment_status_text,x.application_status].filter(has).map(v=>String(v).trim().toLowerCase());
+ const allotmentDateKey=has(x.allotment_date)?String(x.allotment_date).slice(0,10):"";
+ const allotmentDateReached=/^\\d{4}-\\d{2}-\\d{2}$/.test(allotmentDateKey)&&allotmentDateKey<=indiaToday();
+ const allotmentDeclared=["allotted","listed"].includes(category(x))||allotmentSignal.some(v=>/\\ballotted\\b|allotment (declared|completed|finali[sz]ed)/.test(v));
+ const allotmentAvailable=allotmentDeclared||allotmentDateReached;
+ const allotmentAction=has(x.name)&&allotmentAvailable?'<div class="ipo-allotment-action"><button type="button" class="ipo-allotment-check" data-ipo-name="'+esc(x.name)+'">Check Allotment</button><div class="ipo-allotment-results" hidden></div></div>':"";
  const sourceUrl=safeExternalUrl(x.web_url),sourceLink=sourceUrl?'<a class="source-link" href="'+esc(sourceUrl)+'" target="_blank" rel="noopener noreferrer">IPO source details ↗</a>':"";
  return '<article class="ipo compact-ipo" tabindex="0" role="button" aria-expanded="false" aria-label="Show details for '+company+'" data-status="'+esc(statusKey)+'" data-gmp="'+direction+'"'+style+'><div class="compact-ipo-top"><div class="compact-company">'+logo+'<div class="compact-company-copy"><div class="company-name">'+company+'</div>'+boardTag+secondary+'<div class="compact-dates">'+esc(dateText)+(closingHint?'<span class="closing-countdown">'+esc(closingHint)+'</span>':"")+'</div></div></div><span class="status '+esc(statusKey)+'">'+esc(displayStatus)+'</span></div>'+cardStats+miniFactsHtml+allotmentAction+'<details class="details"><div class="detail-body">'+details(x)+sourceLink+'</div></details></article>';
 }
