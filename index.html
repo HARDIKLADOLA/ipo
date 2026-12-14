@@ -347,15 +347,23 @@ const value=(v)=>has(v)?String(v):"Not provided";
 const money=v=>has(v)&&Number.isFinite(Number(v))?"₹"+Number(v).toLocaleString("en-IN",{maximumFractionDigits:2}):"Not provided";
 const date=v=>{if(!has(v))return "Not announced";const d=new Date(v+"T00:00:00");return Number.isNaN(d.getTime())?String(v):d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})};
 let rows=[],filter="open",boardFilter="all",dataUpdatedAt=null;
-let registrarDirectoryIssues=[],registrarDetectionLoaded=false,registrarDetectionError="";
+let registrarDirectoryIssues=[],registrarDetectionLoaded=false,registrarDetectionError="",officialDocumentRegistrars={},officialDocumentDetectionLoaded=false;
 function normalizeRegistrarIpo(value){return String(value||"").toLowerCase().replace(/\b(?:ipo|limited|ltd|public|private|pvt|company|co)\b/g," ").replace(/[^a-z0-9]/g,"")}
 function detectIpoRegistrar(name){
  const target=normalizeRegistrarIpo(name);if(!target)return null;
+ const documentMatch=Object.entries(officialDocumentRegistrars).find(([company,result])=>normalizeRegistrarIpo(company)===target&&result?.status==="verified");
+ if(documentMatch)return {registrar:documentMatch[1].registrar,documentVerified:true,document:documentMatch[1]};
+ const documentAmbiguous=Object.entries(officialDocumentRegistrars).find(([company,result])=>normalizeRegistrarIpo(company)===target&&result?.status==="ambiguous");
+ if(documentAmbiguous)return {ambiguous:true,documentAmbiguous:true,document:documentAmbiguous[1]};
  const exact=registrarDirectoryIssues.filter(x=>normalizeRegistrarIpo(x.name)===target);
  if(exact.length===1)return exact[0];if(exact.length>1)return {ambiguous:true};
  const close=registrarDirectoryIssues.filter(x=>{const candidate=normalizeRegistrarIpo(x.name);return candidate.length>=6&&target.length>=6&&(candidate.includes(target)||target.includes(candidate))});
  return close.length===1?close[0]:close.length>1?{ambiguous:true}:null;
 }
+window.addEventListener("ipo-offer-documents-updated",event=>{
+ const detail=event.detail||{};officialDocumentRegistrars=detail.documents||{};officialDocumentDetectionLoaded=detail.loaded===true;
+ if(rows.length)render();
+});
 window.addEventListener("ipo-registrars-updated",event=>{
  const detail=event.detail||{};registrarDirectoryIssues=Array.isArray(detail.issues)?detail.issues:[];registrarDetectionLoaded=detail.loaded===true;registrarDetectionError=detail.error||"";
  if(rows.length)render();
@@ -374,7 +382,7 @@ function group(title,items){return '<div class="detail-group-title">'+esc(title)
 function details(x){
  const g=x.gmp||{};
  const detectedRegistrar=detectIpoRegistrar(x.name);
-  const registrarLabel=detectedRegistrar?.registrar||(detectedRegistrar?.ambiguous?"Multiple registrar matches":registrarDetectionLoaded?"Not confirmed":registrarDetectionError?"Directory unavailable":"Checking live registrar lists…");
+  const registrarLabel=detectedRegistrar?.documentVerified?detectedRegistrar.registrar+" (verified in SEBI offer document)":detectedRegistrar?.registrar||(detectedRegistrar?.ambiguous?"Multiple registrar matches":officialDocumentDetectionLoaded?"Not confirmed in offer document":registrarDetectionLoaded?"Checking official offer documents":registrarDetectionError?"Directory unavailable":"Checking live registrar lists…");
   const general=[field("Company name",x.name),field("Display name",x.display_name),field("IPO registrar",registrarLabel),field("IPO category",x.type),field("Sub-category",x.sub_type),field("Sector",x.sector),field("Industry",x.industry),field("Current status",({upcoming:"Upcoming",open:"Open",allotted:"Allotted",listed:"Listed",closed:"Closed"})[category(x)]||"Status unavailable"),field("Stage",x.stage),field("Slug / identifier",x.slug),field("Dates to be announced",x.dates_tba===true?"Yes":x.dates_tba===false?"No":null),field("Listed",x.is_listed===true?"Yes":x.is_listed===false?"No":null)];
  const dates=[field("Open date",date(x.open_date)),field("Close date",date(x.close_date)),field("Allotment date",date(x.allotment_date)),field("Listing date",date(x.listing_date))];
  const pricing=[field("Price band",x.price_band),field("Minimum price",money(x.price_min)),field("Maximum price",money(x.price_max)),field("Issue price",money(x.issue_price)),field("Issue size (₹ crore)",x.issue_size),field("Lot size",x.lot_size),field("Minimum investment",money(x.min_investment))];
@@ -394,7 +402,7 @@ function card(x){
  const board=ipoBoard(x);
  const boardTag=board==="mainboard"||board==="sme"?'<span class="card-tag board compact-board-tag">'+(board==="mainboard"?"MAINBOARD":"SME")+'</span>':"";
  const detectedRegistrar=detectIpoRegistrar(x.name);
- const registrarLabel=detectedRegistrar?.registrar?("REGISTRAR · "+detectedRegistrar.registrar):detectedRegistrar?.ambiguous?"REGISTRAR · AMBIGUOUS":registrarDetectionLoaded?"REGISTRAR · NOT CONFIRMED":registrarDetectionError?"REGISTRAR · UNAVAILABLE":"REGISTRAR · CHECKING";
+ const registrarLabel=detectedRegistrar?.documentVerified?("DOCUMENT VERIFIED · "+detectedRegistrar.registrar):detectedRegistrar?.registrar?("REGISTRAR · "+detectedRegistrar.registrar):detectedRegistrar?.ambiguous?"REGISTRAR · AMBIGUOUS":officialDocumentDetectionLoaded&&registrarDetectionLoaded?"REGISTRAR · NOT CONFIRMED":registrarDetectionLoaded?"REGISTRAR · CHECKING DOCUMENT":registrarDetectionError?"REGISTRAR · UNAVAILABLE":"REGISTRAR · CHECKING";
  const registrarTag='<span class="card-tag registrar-tag">'+esc(registrarLabel)+'</span>';
  const secondary=has(x.name)&&String(x.name).toLowerCase()!==String(x.display_name||"").toLowerCase()?'<div class="company-subtitle">'+esc(x.name)+'</div>':"";
  const datePart=(v)=>{if(!has(v))return null;const d=new Date(v+"T00:00:00");return Number.isNaN(d.getTime())?null:{weekday:d.toLocaleDateString("en-IN",{weekday:"short"}),day:d.toLocaleDateString("en-IN",{day:"numeric"}),month:d.toLocaleDateString("en-IN",{month:"short"}),year:d.toLocaleDateString("en-IN",{year:"numeric"})}};
@@ -513,6 +521,7 @@ loadIpoFeed().then(data=>{
  if(!records||records.length===0)throw Error("The IPO data feed is empty or has an unexpected format.");
  if(records.some(x=>!x||typeof x!=="object"||Array.isArray(x)||![x.name,x.display_name,x.slug,x.id].some(has)))throw Error("The IPO data contains an invalid record. The previous published data should be restored.");
  rows=records;
+ window.dispatchEvent(new CustomEvent("ipo-data-loaded",{detail:{names:rows.map(x=>x.name||x.display_name).filter(Boolean)}}));
  const warning=$("#data-warning");
  const rawUpdatedAt=data&&data.updated_at;
  dataUpdatedAt=rawUpdatedAt?new Date(rawUpdatedAt):null;
@@ -533,6 +542,6 @@ loadIpoFeed().then(data=>{
  $("#empty").innerHTML="<strong>IPO data could not be loaded</strong><span>"+esc(error.message||"Please refresh the page.")+"</span><button type=\"button\" id=\"retry-data\" class=\"source-link\">Retry loading</button>";$("#retry-data").addEventListener("click",()=>location.reload());
 });
 </script>
-<script type="module" src="assets/account.js?v=20261214-18"></script>
+<script type="module" src="assets/account.js?v=20261214-19"></script>
 </body>
 </html>
