@@ -108,6 +108,52 @@ header{margin:0 -1px;padding:0 2px;background:color-mix(in srgb,var(--bg) 72%,tr
  .quick{gap:12px 8px}
 }
 
+
+/* Refined interface — compact, editorial and responsive */
+:root{--bg:#f4f6fa;--surface:rgba(255,255,255,.88);--surface2:#eef1f7;--ink:#171b25;--muted:#737d8e;--line:rgba(99,116,145,.17);--accent:#4268e8;--accent-soft:rgba(66,104,232,.09);--shadow:0 8px 26px rgba(28,43,75,.055)}
+[data-theme=dark]{--bg:#0c1018;--surface:rgba(24,30,42,.94);--surface2:#1d2533;--ink:#f2f5fb;--muted:#9ba7ba;--line:rgba(165,183,215,.14);--accent:#9bb3ff;--accent-soft:rgba(125,153,255,.13);--shadow:0 12px 32px rgba(0,0,0,.22)}
+body{background:radial-gradient(ellipse at 10% -12%,rgba(91,126,255,.11),transparent 38%),radial-gradient(ellipse at 92% 10%,rgba(92,190,174,.07),transparent 28%),var(--bg);letter-spacing:-.02em}
+.shell{width:min(1120px,calc(100% - 40px))}
+header{height:62px;padding:0 2px;background:color-mix(in srgb,var(--bg) 78%,transparent);border-color:var(--line);backdrop-filter:blur(26px) saturate(160%)}
+.brand{font-size:18px;gap:11px}.mark{width:34px;height:34px;border-radius:12px;background:linear-gradient(145deg,#3d63e5,#8199f5);box-shadow:0 5px 15px rgba(66,103,232,.22)}
+.head-right{gap:22px}.head-right a{font-size:12px;transition:color .18s}.theme{width:38px;height:38px;border-radius:13px;background:var(--surface);border-color:var(--line);transition:transform .18s,border-color .18s}.theme:hover{border-color:var(--accent);transform:translateY(-1px)}
+#ipos{padding-top:14px}
+.controls{gap:9px;margin-bottom:10px}
+.search-toggle,.select{height:40px;border-radius:12px;background:var(--surface);border-color:var(--line);box-shadow:0 2px 8px rgba(30,45,75,.025)}
+.search-toggle{width:40px}.search-control.expanded input{height:40px;border-radius:12px}
+.board-tabs,.tabs{border:1px solid var(--line);background:color-mix(in srgb,var(--surface2) 75%,transparent);border-radius:13px;padding:4px}
+.board-tab,.tab{border-radius:9px;font-size:11px;padding:8px 12px;transition:background .18s,color .18s,transform .18s}
+.board-tab.active,.tab.active{background:var(--surface);border:1px solid var(--line);color:var(--accent);box-shadow:0 2px 8px rgba(25,42,80,.07)}
+.tabs{width:100%;margin:0 0 13px;gap:4px}.tab{flex:1}
+.list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.ipo{border-radius:18px;border-color:var(--line);box-shadow:0 3px 16px rgba(28,43,75,.035);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.ipo:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(28,43,75,.085)}
+.ipo-main{padding:16px 17px}
+.company-logo{width:43px;height:43px;border-radius:14px;box-shadow:0 1px 4px rgba(0,0,0,.035)}
+.company-name{font-size:15px;line-height:1.3}
+.company-meta{font-size:10px}
+.status{font-size:10px;padding:7px 10px;border:1px solid transparent}
+.quick{padding-left:53px;gap:9px;margin:13px 0 12px}
+.datum small{font-size:9px;letter-spacing:.015em}
+.datum strong{font-size:12px}
+.gmp-row{padding:10px 0 0 53px;font-size:11px}
+.details summary{padding:12px 17px;transition:color .18s}
+.details summary:hover{color:var(--ink)}
+.detail-body{padding:0 17px 16px}
+.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.source-link{border-radius:10px;transition:background .18s,border-color .18s}
+.source-link:hover{background:var(--accent-soft)}
+.data-warning{border-radius:12px;padding:11px 13px;font-size:11px}
+.empty{background:var(--surface);border-color:var(--line);border-radius:17px;padding:44px 18px}
+.tools{gap:12px;margin:25px 0}
+.tool{border-radius:17px;box-shadow:var(--shadow);padding:18px 19px}
+.tool-links a{transition:all .18s}.tool-links a:hover{background:var(--accent-soft);transform:translateY(-1px)}
+footer{padding:17px 0 22px}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:3px}
+@media(max-width:760px){.shell{width:calc(100% - 28px)}header{height:58px}.head-right{gap:12px}.head-right a{display:inline;font-size:10px}.list{grid-template-columns:1fr;gap:10px}.ipo-main{padding:15px}.company-logo{width:42px;height:42px}.company-name{font-size:15px}.quick{padding-left:52px;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.datum strong{font-size:12px}.gmp-row{padding-left:52px}.controls{gap:7px}.board-tab{padding:8px 10px}.tab{padding:8px 10px}.tools{grid-template-columns:1fr}}
+@media(max-width:480px){.shell{width:calc(100% - 22px)}header{height:56px}.brand{font-size:16px;gap:8px}.mark{width:31px;height:31px}.head-right{gap:9px}.head-right a{font-size:9px}.theme{width:35px;height:35px}.controls{flex-wrap:wrap}.board-tabs{flex:1;justify-content:center}.board-tab{font-size:10px;padding:8px 9px}.search-control.expanded input{width:min(155px,40vw)}.select{min-width:76px}.tabs{overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{flex:0 0 auto;font-size:10px;padding:9px 11px}.ipo-main{padding:14px}.ipo-head{gap:8px}.company{gap:9px}.company-logo{width:40px;height:40px}.company-name{font-size:14px}.status{font-size:9px;padding:6px 8px}.card-tag{font-size:9px;padding:5px 7px}.quick{padding-left:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 9px;margin:13px 0}.datum small{font-size:10px}.datum strong{font-size:13px}.gmp-row{padding-left:0;flex-wrap:wrap;row-gap:6px}.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tools{margin:19px 0}.tool{padding:16px}.head-right a:nth-child(3){display:none}}
+@media(prefers-reduced-motion:reduce){.ipo,.theme,.tool-links a,.board-tab,.tab{transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -138,7 +184,7 @@ const money=v=>has(v)&&Number.isFinite(Number(v))?"₹"+Number(v).toLocaleString
 const date=v=>{if(!has(v))return "Not announced";const d=new Date(v+"T00:00:00");return Number.isNaN(d.getTime())?String(v):d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})};
 let rows=[],filter="open",boardFilter="all",dataUpdatedAt=null;
 function getSavedTheme(){try{return localStorage.getItem("ipo-theme")==="dark"?"dark":"light"}catch(_){return "light"}}
-function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem("ipo-theme",t)}catch(_){}const meta=$('meta[name="theme-color"]');if(meta)meta.content=t==="dark"?"#0d0f13":"#f6f7f9"}
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem("ipo-theme",t)}catch(_){}const meta=document.querySelector("meta[name=theme-color]");if(meta)meta.content=t==="dark"?"#0b0e14":"#f3f5f9";const toggle=document.querySelector("#theme");if(toggle)toggle.setAttribute("aria-pressed",String(t==="dark"))}
 setTheme(getSavedTheme());
 $("#theme").addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));
 function safeExternalUrl(raw){try{const u=new URL(String(raw||""));return u.protocol==="https:"?u.href:""}catch(_){return ""}}
@@ -147,7 +193,7 @@ function field(label,v){return '<div class="detail-item"><small>'+esc(label)+'</
 function group(title,items){return '<div class="detail-group-title">'+esc(title)+'</div><div class="detail-grid">'+items.join("")+'</div>'}
 function details(x){
  const g=x.gmp||{};
- const general=[field("Company name",x.name),field("Display name",x.display_name),field("IPO category",x.type),field("Sub-category",x.sub_type),field("Sector",x.sector),field("Industry",x.industry),field("Current status",x.status),field("Stage",x.stage),field("Slug / identifier",x.slug),field("Dates to be announced",x.dates_tba===true?"Yes":x.dates_tba===false?"No":null),field("Listed",x.is_listed===true?"Yes":x.is_listed===false?"No":null)];
+ const general=[field("Company name",x.name),field("Display name",x.display_name),field("IPO category",x.type),field("Sub-category",x.sub_type),field("Sector",x.sector),field("Industry",x.industry),field("Current status",({upcoming:"Upcoming",open:"Open",allotted:"Allotted",listed:"Listed",closed:"Closed"})[category(x)]||"Status unavailable"),field("Stage",x.stage),field("Slug / identifier",x.slug),field("Dates to be announced",x.dates_tba===true?"Yes":x.dates_tba===false?"No":null),field("Listed",x.is_listed===true?"Yes":x.is_listed===false?"No":null)];
  const dates=[field("Open date",date(x.open_date)),field("Close date",date(x.close_date)),field("Allotment date",date(x.allotment_date)),field("Listing date",date(x.listing_date))];
  const pricing=[field("Price band",x.price_band),field("Minimum price",money(x.price_min)),field("Maximum price",money(x.price_max)),field("Issue price",money(x.issue_price)),field("Issue size (₹ crore)",x.issue_size),field("Lot size",x.lot_size),field("Minimum investment",money(x.min_investment))];
  const premium=[field("GMP price",money(g.price)),field("GMP percentage",has(g.percentage)?g.percentage+"%":null),field("Estimated listing price",money(g.estimated_listing_price)),field("Kostak",g.kostak),field("Subject to sauda",g.subject_to_sauda),field("GMP updated at",g.updated_at_label||g.updated_at)];
