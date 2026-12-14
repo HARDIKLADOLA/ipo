@@ -53,12 +53,28 @@ async function loadKfintechIssues(){
   select.disabled=!kfintechIssues.length;updateAllotmentButton();
  }catch(e){select.replaceChildren();const o=document.createElement("option");o.value="";o.textContent="Could not load IPO list — retry";select.append(o);select.disabled=false;notice("KFintech IPO list: "+e.message,true);}
 }
+let syncRevision=0;
 async function sync(next){
+ const revision=++syncRevision;
  session=next;const signed=!!next?.user;
  $("#account-trigger").textContent=signed?"My account":"Sign in";
  authView.hidden=signed;userView.hidden=!signed;
- if(signed){$("#account-email").textContent=next.user.email||"Signed in";await loadCards();await loadKfintechIssues();}
- else{cardsList.replaceChildren();const el=$("#allotment-ipo");if(el){el.replaceChildren();const o=document.createElement("option");o.value="";o.textContent="Sign in to load IPOs";el.append(o);el.disabled=true;}const pan=$("#allotment-pan");if(pan){pan.replaceChildren();const p=document.createElement("option");p.value="";p.textContent="Sign in to load saved PANs";pan.append(p);pan.disabled=true;}updateAllotmentButton();}
+ if(signed){
+  $("#account-email").textContent=next.user.email||"Signed in";
+  const pan=$("#allotment-pan"),ipo=$("#allotment-ipo");
+  if(pan){pan.replaceChildren();const p=document.createElement("option");p.value="";p.textContent="Loading saved PANs…";pan.append(p);pan.disabled=true;}
+  if(ipo){ipo.replaceChildren();const p=document.createElement("option");p.value="";p.textContent="Loading KFintech IPOs…";ipo.append(p);ipo.disabled=true;}
+  updateAllotmentButton();
+  await loadCards();
+  if(revision!==syncRevision)return;
+  await loadKfintechIssues();
+  if(revision!==syncRevision)return;
+ }else{
+  cardsList.replaceChildren();
+  const el=$("#allotment-ipo");if(el){el.replaceChildren();const o=document.createElement("option");o.value="";o.textContent="Sign in to load IPOs";el.append(o);el.disabled=true;}
+  const pan=$("#allotment-pan");if(pan){pan.replaceChildren();const p=document.createElement("option");p.value="";p.textContent="Sign in to load saved PANs";pan.append(p);pan.disabled=true;}
+  updateAllotmentButton();
+ }
 }
 $("#account-trigger").addEventListener("click",async()=>{modal.hidden=false;document.body.classList.add("account-open");const {data}=await supabase.auth.getSession();await sync(data.session);});
 function close(){modal.hidden=true;document.body.classList.remove("account-open");notice("");}
