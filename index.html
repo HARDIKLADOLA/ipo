@@ -57,7 +57,7 @@ header{margin:0 -1px;padding:0 2px;background:color-mix(in srgb,var(--bg) 72%,tr
 <main>
 <section id="ipos">
 <div class="controls"><div class="search-control" id="search-control"><button class="search-toggle" id="search-toggle" aria-label="Open search" title="Search">⌕</button><input id="search" type="search" placeholder="Search IPOs…" aria-label="Search IPOs"></div><div class="board-tabs" role="group" aria-label="IPO category"><button class="board-tab active" data-board="all">All</button><button class="board-tab" data-board="mainboard">Mainboard</button><button class="board-tab" data-board="sme">SME</button></div><select class="select" id="sort" aria-label="Sort IPOs"><option value="date">Date</option><option value="name">Name</option><option value="gmp">GMP ↓</option></select></div>
-<div class="tabs" role="group" aria-label="Filter IPO status"><button class="tab active" data-filter="upcoming">Upcoming <span data-count="upcoming"></span></button><button class="tab" data-filter="open">Open <span data-count="open"></span></button><button class="tab" data-filter="allotted">Allotted <span data-count="allotted"></span></button><button class="tab" data-filter="listed">Listed <span data-count="listed"></span></button><button class="tab" data-filter="closed">Closed <span data-count="closed"></span></button><button class="tab" data-filter="all">All IPOs <span data-count="all"></span></button></div>
+<div class="tabs" role="group" aria-label="Filter IPO status"><button class="tab" data-filter="upcoming">Upcoming <span data-count="upcoming"></span></button><button class="tab active" data-filter="open">Open <span data-count="open"></span></button><button class="tab" data-filter="allotted">Allotted <span data-count="allotted"></span></button><button class="tab" data-filter="listed">Listed <span data-count="listed"></span></button><button class="tab" data-filter="closed">Closed <span data-count="closed"></span></button><button class="tab" data-filter="all">All IPOs <span data-count="all"></span></button></div>
 <div class="data-warning" id="data-warning" role="status"></div><div class="list" id="ipo-list"></div><div class="empty" id="empty"><strong>No IPOs found</strong><span>Try a different search or filter.</span></div>
 </section>
 <section class="tools">
@@ -74,7 +74,7 @@ const has=v=>v!==null&&v!==undefined&&v!=="";
 const value=(v)=>has(v)?String(v):"Not provided";
 const money=v=>has(v)&&Number.isFinite(Number(v))?"₹"+Number(v).toLocaleString("en-IN",{maximumFractionDigits:2}):"Not provided";
 const date=v=>{if(!has(v))return "Not announced";const d=new Date(v+"T00:00:00");return Number.isNaN(d.getTime())?String(v):d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})};
-let rows=[],filter="upcoming",boardFilter="all",dataUpdatedAt=null;
+let rows=[],filter="open",boardFilter="all",dataUpdatedAt=null;
 function setTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem("ipo-theme",t);$('meta[name="theme-color"]').content=t==="dark"?"#0d0f13":"#f6f7f9"}
 setTheme(localStorage.getItem("ipo-theme")==="dark"?"dark":"light");
 $("#theme").addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));
