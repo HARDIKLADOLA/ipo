@@ -12,6 +12,7 @@ const cardsList = $("#saved-pan-list");
 const googleButton = $("#google-signin");
 let session = null;
 let registrarIssues = [];
+let savedPanCards = [];
 let encryptionSelfTestPassed = false;
 function notice(text, error=false) { status.textContent=text; status.dataset.state=error?"error":"success"; status.hidden=!text; }
 function busy(form, value) { const b=form.querySelector('[type="submit"]'); b.disabled=value; b.textContent=value?"Please wait…":b.dataset.label; }
@@ -33,6 +34,7 @@ async function vault(body) {
  return data;
 }
 function renderCards(cards) {
+ savedPanCards = cards || [];
  cardsList.replaceChildren();
  const panSelect=$("#allotment-pan");
  if(panSelect){panSelect.replaceChildren();const first=document.createElement("option");first.value="";first.textContent=cards.length?"Choose a saved PAN":"No saved PAN cards";panSelect.append(first);for(const card of cards){const option=document.createElement("option");option.value=card.id;option.textContent=card.label+" · ••••"+card.pan_last4;panSelect.append(option);}panSelect.disabled=!cards.length;}
@@ -147,5 +149,64 @@ $("#allotment-check").addEventListener("click",async()=>{
  }catch(e){result.dataset.state="error";result.textContent=e.message||"Allotment check failed. Try again later.";result.hidden=false;}
  finally{button.textContent="Check allotment";updateAllotmentButton();}
 });
+
+function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+function appendAllotmentResult(container,data,panCard){
+ const item=document.createElement("section");item.className="ipo-pan-result";
+ const heading=document.createElement("strong");
+ heading.textContent=({allotted:"SHARES ALLOTTED",not_allotted:"NOT ALLOTTED",not_applied:"NO APPLICATION FOUND",lookup_failed:"COULD NOT VERIFY"}[data.status]||"STATUS UNAVAILABLE");
+ item.dataset.state=data.status==="allotted"?"success":data.status==="not_allotted"?"warning":data.status==="lookup_failed"?"error":"neutral";
+ const meta=document.createElement("small");meta.textContent=(panCard.label||"Saved PAN")+" · PAN ending "+(data.pan_last4||panCard.pan_last4||"••••");
+ const message=document.createElement("p");message.textContent=data.message||"Registrar returned a result.";
+ item.append(heading,meta,message);
+ const details=Array.isArray(data.application_details)?data.application_details:[];
+ for(const app of details){
+  const title=document.createElement("h5");title.textContent="Application Details"+(app.category?" — "+app.category:"");item.append(title);
+  const table=document.createElement("table");table.className="application-detail-table";
+  const fields=[["Sole / 1st Applicant",app.applicant_name],["Securities applied",app.securities_applied],["Cut off Price",app.cutoff_price],["Securities Allotted",app.securities_allotted],["Amount Adjusted",app.amount_adjusted]];
+  for(const [label,value] of fields){if(value===null||value===undefined||value==="")continue;const tr=document.createElement("tr"),th=document.createElement("th"),td=document.createElement("td");th.textContent=label;td.textContent=String(value);tr.append(th,td);table.append(tr);}
+  const raw=app.all_fields&&typeof app.all_fields==="object"?app.all_fields:{};
+  for(const [key,value] of Object.entries(raw)){
+   if(value===null||value===undefined||value==="")continue;
+   const normalized=key.toLowerCase().replace(/[^a-z0-9]/g,"");
+   if(/^(category|applicationcategory|bidcategory|applicantname|soleapplicant|firstapplicant|nameofapplicant|securitiesapplied|sharesapplied|appliedshares|noofsharesapplied|quantityapplied|bidquantity|cutoffprice|cutoff|bidprice|offerprice|securitiesallotted|sharesallotted|allottedshares|alloteds?hares|noofsharesallotted|amountadjusted|adjustedamount|amountblocked|amountdebited)$/.test(normalized))continue;
+   const tr=document.createElement("tr"),th=document.createElement("th"),td=document.createElement("td");
+   th.textContent=key.replace(/[_-]+/g," ").replace(/([a-z])([A-Z])/g,"$1 $2");td.textContent=String(value);tr.append(th,td);table.append(tr);
+  }
+  if(table.rows.length)item.append(table);
+ }
+ if(!details.length&&data.shares_allotted!==null&&data.shares_allotted!==undefined){const p=document.createElement("p");p.textContent="Shares allotted: "+data.shares_allotted;item.append(p);}
+ container.append(item);
+}
+document.addEventListener("click",async event=>{
+ const button=event.target.closest(".ipo-allotment-check");
+ if(!button)return;
+ event.preventDefault();event.stopPropagation();
+ if(!session){notice("Sign in to check allotment using your saved PAN cards.",true);return;}
+ const ipoName=button.dataset.ipoName||"";
+ const issue=registrarIssues.find(x=>String(x.name).trim().toLowerCase()===ipoName.trim().toLowerCase());
+ if(!issue){notice("This IPO is not currently available in the live KFintech / MUFG registrar lists.",true);return;}
+ const eligible=savedPanCards.filter(card=>card.owner_consent===true);
+ if(!eligible.length){notice("No saved PAN card with recorded owner permission is available.",true);return;}
+ if(!confirm("Check "+issue.name+" against all "+eligible.length+" saved PAN card(s) with recorded owner permission? Each selected PAN will be sent securely to "+issue.registrar+" for this IPO only."))return;
+ const card=button.closest(".compact-ipo"),panel=card?.querySelector(".ipo-allotment-results");
+ if(!panel)return;
+ panel.replaceChildren();panel.hidden=false;button.disabled=true;
+ const original=button.textContent;button.textContent="Checking 0/"+eligible.length+"…";
+ try{
+  for(let i=0;i<eligible.length;i++){
+   const saved=eligible[i];
+   const progress=document.createElement("p");progress.className="ipo-check-progress";progress.textContent="Checking "+(i+1)+" of "+eligible.length+" · "+saved.label+"…";panel.append(progress);
+   if(i>0)await wait(5200);
+   try{
+    const data=await vault({action:issue.registrar==="MUFG Intime"?"check-mufg":"check-kfintech",panCardId:saved.id,ipoName:issue.name});
+    progress.remove();appendAllotmentResult(panel,data,saved);
+   }catch(error){progress.textContent=saved.label+" · Check failed: "+(error.message||"Registrar lookup failed.");}
+   button.textContent="Checking "+(i+1)+"/"+eligible.length+"…";
+  }
+  const done=document.createElement("p");done.className="ipo-check-complete";done.textContent="Completed checks for "+eligible.length+" saved PAN card(s).";panel.append(done);
+ }finally{button.disabled=false;button.textContent=original;}
+});
+
 supabase.auth.onAuthStateChange((_event,next)=>{queueMicrotask(()=>sync(next));});
 const {data:initial}=await supabase.auth.getSession();await sync(initial.session);
