@@ -1,6 +1,5 @@
 {
-  "date_utc": "2026-12-14",
-  "requests": 10,
-  "daily_limit": 10,
-  "note": "Initialized conservatively on rollout because earlier same-day usage could not be reconstructed reliably; automatic counter resets on the next UTC date."
+  "date_utc": "2026-12-15",
+  "requests": 1,
+  "daily_limit": 10
 }
