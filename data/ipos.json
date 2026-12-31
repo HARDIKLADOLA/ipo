@@ -1,7 +1,7 @@
 {
   "source": "IPO Guru",
   "source_url": "https://www.ipoguru.in/",
-  "updated_at": "2026-12-30T18:55:07+00:00",
+  "updated_at": "2026-12-31T11:48:20+00:00",
   "count": 83,
   "data": [
     {
@@ -65,7 +65,7 @@
       "price_min": 52,
       "price_max": 57,
       "issue_price": "57",
-      "issue_size": "150.48",
+      "issue_size": "150.43",
       "lot_size": 260,
       "min_investment": 14820,
       "gmp": {
@@ -200,8 +200,8 @@
       "subscription_total": "42.69",
       "listing_price": "153",
       "listing_gain_percent": 7.75,
-      "cmp": "143.38",
-      "current_gain_percent": 0.97,
+      "cmp": "149.73",
+      "current_gain_percent": 5.44,
       "web_url": "https://www.ipoguru.in/ipo/supreet-chemicals-ipo"
     },
     {
@@ -240,8 +240,8 @@
       "subscription_total": "1.74",
       "listing_price": "105",
       "listing_gain_percent": 7.14,
-      "cmp": "97.11",
-      "current_gain_percent": -0.91,
+      "cmp": "94.99",
+      "current_gain_percent": -3.07,
       "web_url": "https://www.ipoguru.in/ipo/sagar-defence-engineering-ipo"
     },
     {
@@ -280,8 +280,8 @@
       "subscription_total": "6.52",
       "listing_price": "138.99",
       "listing_gain_percent": 2.2,
-      "cmp": "132.21",
-      "current_gain_percent": -2.79,
+      "cmp": "127.41",
+      "current_gain_percent": -6.32,
       "web_url": "https://www.ipoguru.in/ipo/krishna-buildspace-ipo"
     },
     {
@@ -320,8 +320,8 @@
       "subscription_total": "1.32",
       "listing_price": "84",
       "listing_gain_percent": 0,
-      "cmp": "83.88",
-      "current_gain_percent": -0.14,
+      "cmp": "83.94",
+      "current_gain_percent": -0.07,
       "web_url": "https://www.ipoguru.in/ipo/maharaja-polyfab-sme-ipo"
     },
     {
@@ -360,8 +360,8 @@
       "subscription_total": "3.89",
       "listing_price": "90",
       "listing_gain_percent": -16.67,
-      "cmp": "81.25",
-      "current_gain_percent": -24.77,
+      "cmp": "77.20",
+      "current_gain_percent": -28.52,
       "web_url": "https://www.ipoguru.in/ipo/ecofuel-systems-india-sme-ipo"
     },
     {
@@ -400,8 +400,8 @@
       "subscription_total": "1.12",
       "listing_price": "72",
       "listing_gain_percent": 0,
-      "cmp": "73.71",
-      "current_gain_percent": 2.37,
+      "cmp": "73.96",
+      "current_gain_percent": 2.72,
       "web_url": "https://www.ipoguru.in/ipo/neptune-holidays-sme-ipo"
     },
     {
@@ -420,7 +420,7 @@
       "open_date": "2026-12-18",
       "close_date": "2026-12-22",
       "allotment_date": "2026-12-28",
-      "listing_date": "2026-12-31",
+      "listing_date": "2026-12-30",
       "price_band": "144-145",
       "price_min": 144,
       "price_max": 145,
@@ -438,10 +438,10 @@
         "updated_at_label": null
       },
       "subscription_total": "1.29",
-      "listing_price": null,
-      "listing_gain_percent": null,
-      "cmp": null,
-      "current_gain_percent": null,
+      "listing_price": "140",
+      "listing_gain_percent": -3.45,
+      "cmp": "145.80",
+      "current_gain_percent": 0.55,
       "web_url": "https://www.ipoguru.in/ipo/ndr-invit-trust-ipo"
     },
     {
@@ -480,8 +480,8 @@
       "subscription_total": "103.27",
       "listing_price": "807.4",
       "listing_gain_percent": 49.8,
-      "cmp": "836.30",
-      "current_gain_percent": 55.16,
+      "cmp": "821.95",
+      "current_gain_percent": 52.5,
       "web_url": "https://www.ipoguru.in/ipo/anjali-labtech-ipo"
     },
     {
@@ -520,8 +520,8 @@
       "subscription_total": "10.08",
       "listing_price": "80",
       "listing_gain_percent": 6.67,
-      "cmp": "73.01",
-      "current_gain_percent": -2.65,
+      "cmp": "75.98",
+      "current_gain_percent": 1.31,
       "web_url": "https://www.ipoguru.in/ipo/apar-advertisers-sme-ipo"
     },
     {
@@ -560,8 +560,8 @@
       "subscription_total": "64.76",
       "listing_price": "509",
       "listing_gain_percent": 19.76,
-      "cmp": "507.60",
-      "current_gain_percent": 19.44,
+      "cmp": "511.25",
+      "current_gain_percent": 20.29,
       "web_url": "https://www.ipoguru.in/ipo/carlsberg-india-ipo"
     },
     {
@@ -600,8 +600,8 @@
       "subscription_total": "9.69",
       "listing_price": "166",
       "listing_gain_percent": 8.5,
-      "cmp": "203.66",
-      "current_gain_percent": 33.11,
+      "cmp": "190.45",
+      "current_gain_percent": 24.48,
       "web_url": "https://www.ipoguru.in/ipo/ujin-pharma-ipo"
     },
     {
@@ -640,8 +640,8 @@
       "subscription_total": "1.09",
       "listing_price": "240",
       "listing_gain_percent": -10.45,
-      "cmp": "237.75",
-      "current_gain_percent": -11.29,
+      "cmp": "234.95",
+      "current_gain_percent": -12.33,
       "web_url": "https://www.ipoguru.in/ipo/hotel-polo-towers-ipo"
     },
     {
@@ -680,8 +680,8 @@
       "subscription_total": "8.55",
       "listing_price": "850",
       "listing_gain_percent": 3.79,
-      "cmp": "859.70",
-      "current_gain_percent": 4.97,
+      "cmp": "856.95",
+      "current_gain_percent": 4.63,
       "web_url": "https://www.ipoguru.in/ipo/appl-containers-ipo"
     },
     {
@@ -720,8 +720,8 @@
       "subscription_total": "4.39",
       "listing_price": "114",
       "listing_gain_percent": -5,
-      "cmp": "93.95",
-      "current_gain_percent": -21.71,
+      "cmp": "89.30",
+      "current_gain_percent": -25.58,
       "web_url": "https://www.ipoguru.in/ipo/harit-industries-sme-ipo"
     },
     {
@@ -760,8 +760,8 @@
       "subscription_total": "7.48",
       "listing_price": "71",
       "listing_gain_percent": -1.39,
-      "cmp": "68.35",
-      "current_gain_percent": -5.07,
+      "cmp": "67.01",
+      "current_gain_percent": -6.93,
       "web_url": "https://www.ipoguru.in/ipo/sillverton-industries-ipo"
     },
     {
@@ -800,8 +800,8 @@
       "subscription_total": "2.31",
       "listing_price": "112",
       "listing_gain_percent": 1.82,
-      "cmp": "108.55",
-      "current_gain_percent": -1.32,
+      "cmp": "106.93",
+      "current_gain_percent": -2.79,
       "web_url": "https://www.ipoguru.in/ipo/svatantra-microfin-ipo"
     },
     {
@@ -840,8 +840,8 @@
       "subscription_total": "2.14",
       "listing_price": "180",
       "listing_gain_percent": -7.22,
-      "cmp": "132.40",
-      "current_gain_percent": -31.75,
+      "cmp": "125.80",
+      "current_gain_percent": -35.15,
       "web_url": "https://www.ipoguru.in/ipo/dasra-healthcare-sme-ipo"
     },
     {
@@ -880,8 +880,8 @@
       "subscription_total": "21.92",
       "listing_price": "118",
       "listing_gain_percent": 0,
-      "cmp": "117.25",
-      "current_gain_percent": -0.64,
+      "cmp": "111.60",
+      "current_gain_percent": -5.42,
       "web_url": "https://www.ipoguru.in/ipo/alps-digital-devices-sme-ipo"
     },
     {
@@ -920,8 +920,8 @@
       "subscription_total": "1.14",
       "listing_price": "100.08",
       "listing_gain_percent": 0.08,
-      "cmp": "102.60",
-      "current_gain_percent": 2.6,
+      "cmp": "102.00",
+      "current_gain_percent": 2,
       "web_url": "https://www.ipoguru.in/ipo/paptech-corp-sme-ipo"
     },
     {
@@ -960,8 +960,8 @@
       "subscription_total": "64.69",
       "listing_price": "61.6",
       "listing_gain_percent": -20,
-      "cmp": "63.84",
-      "current_gain_percent": -17.09,
+      "cmp": "60.65",
+      "current_gain_percent": -21.23,
       "web_url": "https://www.ipoguru.in/ipo/meta-tech-ventures-sme-ipo"
     },
     {
@@ -1000,8 +1000,8 @@
       "subscription_total": "1.74",
       "listing_price": "13.5",
       "listing_gain_percent": 3.85,
-      "cmp": "16.40",
-      "current_gain_percent": 26.15,
+      "cmp": "16.91",
+      "current_gain_percent": 30.08,
       "web_url": "https://www.ipoguru.in/ipo/oravel-stays-ltd-oyo-ipo"
     },
     {
@@ -1040,8 +1040,8 @@
       "subscription_total": "132.55",
       "listing_price": "166",
       "listing_gain_percent": 30.71,
-      "cmp": "170.44",
-      "current_gain_percent": 34.2,
+      "cmp": "172.90",
+      "current_gain_percent": 36.14,
       "web_url": "https://www.ipoguru.in/ipo/atomberg-technologies-ipo"
     },
     {
@@ -1080,8 +1080,8 @@
       "subscription_total": "2.18",
       "listing_price": "142.4",
       "listing_gain_percent": -20,
-      "cmp": "94.60",
-      "current_gain_percent": -46.85,
+      "cmp": "89.90",
+      "current_gain_percent": -49.49,
       "web_url": "https://www.ipoguru.in/ipo/govindah-nutrition-sme-ipo"
     },
     {
@@ -1120,8 +1120,8 @@
       "subscription_total": "2.79",
       "listing_price": "177.95",
       "listing_gain_percent": -0.59,
-      "cmp": "206.94",
-      "current_gain_percent": 15.61,
+      "cmp": "220.86",
+      "current_gain_percent": 23.39,
       "web_url": "https://www.ipoguru.in/ipo/social-worth-technologies-ipo"
     },
     {
@@ -1160,8 +1160,8 @@
       "subscription_total": "62.71",
       "listing_price": "530.05",
       "listing_gain_percent": 25.6,
-      "cmp": "540.95",
-      "current_gain_percent": 28.19,
+      "cmp": "550.80",
+      "current_gain_percent": 30.52,
       "web_url": "https://www.ipoguru.in/ipo/lalbaba-engineering-ipo"
     },
     {
@@ -1200,8 +1200,8 @@
       "subscription_total": "1.06",
       "listing_price": "325",
       "listing_gain_percent": -7.41,
-      "cmp": "287.65",
-      "current_gain_percent": -18.05,
+      "cmp": "295.85",
+      "current_gain_percent": -15.71,
       "web_url": "https://www.ipoguru.in/ipo/veritas-finance-ipo"
     },
     {
@@ -1240,8 +1240,8 @@
       "subscription_total": "4.41",
       "listing_price": "129.8",
       "listing_gain_percent": -0.15,
-      "cmp": "149.18",
-      "current_gain_percent": 14.75,
+      "cmp": "148.37",
+      "current_gain_percent": 14.13,
       "web_url": "https://www.ipoguru.in/ipo/incred-holdings-ipo"
     },
     {
@@ -1280,8 +1280,8 @@
       "subscription_total": "1.44",
       "listing_price": "79",
       "listing_gain_percent": -2.47,
-      "cmp": "61.15",
-      "current_gain_percent": -24.51,
+      "cmp": "48.92",
+      "current_gain_percent": -39.6,
       "web_url": "https://www.ipoguru.in/ipo/sobo-films-holdings-sme-ipo"
     },
     {
@@ -1320,8 +1320,8 @@
       "subscription_total": "1.43",
       "listing_price": "105.9",
       "listing_gain_percent": -0.09,
-      "cmp": "99.95",
-      "current_gain_percent": -5.71,
+      "cmp": "102.00",
+      "current_gain_percent": -3.77,
       "web_url": "https://www.ipoguru.in/ipo/aditya-creative-ornaments-sme-ipo"
     },
     {
@@ -1360,8 +1360,8 @@
       "subscription_total": "82.93",
       "listing_price": "270",
       "listing_gain_percent": 12.5,
-      "cmp": "224.66",
-      "current_gain_percent": -6.39,
+      "cmp": "232.87",
+      "current_gain_percent": -2.97,
       "web_url": "https://www.ipoguru.in/ipo/mehta-hitech-industries-ipo"
     },
     {
@@ -1400,8 +1400,8 @@
       "subscription_total": "1.01",
       "listing_price": "227",
       "listing_gain_percent": 2.25,
-      "cmp": "248.76",
-      "current_gain_percent": 12.05,
+      "cmp": "267.16",
+      "current_gain_percent": 20.34,
       "web_url": "https://www.ipoguru.in/ipo/milestone-gears-ipo"
     },
     {
@@ -1480,8 +1480,8 @@
       "subscription_total": "2.98",
       "listing_price": "152",
       "listing_gain_percent": 0,
-      "cmp": "158.38",
-      "current_gain_percent": 4.2,
+      "cmp": "164.55",
+      "current_gain_percent": 8.26,
       "web_url": "https://www.ipoguru.in/ipo/gujarat-victory-forgings-ipo"
     },
     {
@@ -1520,8 +1520,8 @@
       "subscription_total": "1.75",
       "listing_price": "81",
       "listing_gain_percent": 0,
-      "cmp": "43.85",
-      "current_gain_percent": -45.86,
+      "cmp": "39.50",
+      "current_gain_percent": -51.23,
       "web_url": "https://www.ipoguru.in/ipo/yogiraj-powertech-sme-ipo"
     },
     {
@@ -1560,8 +1560,8 @@
       "subscription_total": "7.69",
       "listing_price": "79.95",
       "listing_gain_percent": 14.21,
-      "cmp": "80.45",
-      "current_gain_percent": 14.93,
+      "cmp": "83.45",
+      "current_gain_percent": 19.21,
       "web_url": "https://www.ipoguru.in/ipo/shreyas-fabtech-sme-ipo"
     },
     {
@@ -1600,8 +1600,8 @@
       "subscription_total": "21.14",
       "listing_price": "63",
       "listing_gain_percent": -4.55,
-      "cmp": "32.85",
-      "current_gain_percent": -50.23,
+      "cmp": "29.57",
+      "current_gain_percent": -55.2,
       "web_url": "https://www.ipoguru.in/ipo/cloud-interiors-sme-ipo"
     },
     {
@@ -1640,8 +1640,8 @@
       "subscription_total": "3.32",
       "listing_price": "700",
       "listing_gain_percent": 9.03,
-      "cmp": "753.80",
-      "current_gain_percent": 17.41,
+      "cmp": "788.20",
+      "current_gain_percent": 22.77,
       "web_url": "https://www.ipoguru.in/ipo/tmc-transformers-india-ipo"
     },
     {
@@ -1680,8 +1680,8 @@
       "subscription_total": "0.96",
       "listing_price": "173.9",
       "listing_gain_percent": -0.63,
-      "cmp": "149.13",
-      "current_gain_percent": -14.78,
+      "cmp": "141.35",
+      "current_gain_percent": -19.23,
       "web_url": "https://www.ipoguru.in/ipo/travelstack-tech-ipo"
     },
     {
@@ -1720,8 +1720,8 @@
       "subscription_total": "1.95",
       "listing_price": "480",
       "listing_gain_percent": 1.48,
-      "cmp": "562.90",
-      "current_gain_percent": 19.01,
+      "cmp": "567.35",
+      "current_gain_percent": 19.95,
       "web_url": "https://www.ipoguru.in/ipo/integris-medtech-ipo"
     },
     {
@@ -1760,8 +1760,8 @@
       "subscription_total": "2.63",
       "listing_price": "114",
       "listing_gain_percent": 0,
-      "cmp": "129.25",
-      "current_gain_percent": 13.38,
+      "cmp": "135.00",
+      "current_gain_percent": 18.42,
       "web_url": "https://www.ipoguru.in/ipo/shree-balajee-tapes-packaging-sme-ipo"
     },
     {
@@ -1800,8 +1800,8 @@
       "subscription_total": "81.84",
       "listing_price": "945",
       "listing_gain_percent": 43.84,
-      "cmp": "1085.70",
-      "current_gain_percent": 65.25,
+      "cmp": "1084.35",
+      "current_gain_percent": 65.05,
       "web_url": "https://www.ipoguru.in/ipo/encube-ethicals-ipo"
     },
     {
@@ -1840,8 +1840,8 @@
       "subscription_total": "9.65",
       "listing_price": "96",
       "listing_gain_percent": 6.67,
-      "cmp": "123.32",
-      "current_gain_percent": 37.02,
+      "cmp": "117.01",
+      "current_gain_percent": 30.01,
       "web_url": "https://www.ipoguru.in/ipo/vishwas-refoils-consumer-sme-ipo"
     },
     {
@@ -1880,8 +1880,8 @@
       "subscription_total": "0.66",
       "listing_price": "112.1",
       "listing_gain_percent": 0.99,
-      "cmp": "106.94",
-      "current_gain_percent": -3.66,
+      "cmp": "110.02",
+      "current_gain_percent": -0.88,
       "web_url": "https://www.ipoguru.in/ipo/swara-baby-products-ipo"
     },
     {
@@ -1920,8 +1920,8 @@
       "subscription_total": "139.82",
       "listing_price": "77",
       "listing_gain_percent": 18.46,
-      "cmp": "99.50",
-      "current_gain_percent": 53.08,
+      "cmp": "100.54",
+      "current_gain_percent": 54.68,
       "web_url": "https://www.ipoguru.in/ipo/monomark-engineering-india-ipo"
     },
     {
@@ -1960,8 +1960,8 @@
       "subscription_total": "218.26",
       "listing_price": "172",
       "listing_gain_percent": 0,
-      "cmp": "132.45",
-      "current_gain_percent": -22.99,
+      "cmp": "129.60",
+      "current_gain_percent": -24.65,
       "web_url": "https://www.ipoguru.in/ipo/matangi-rubber-ipo"
     },
     {
@@ -2000,8 +2000,8 @@
       "subscription_total": "28.63",
       "listing_price": "200",
       "listing_gain_percent": 11.11,
-      "cmp": "205.55",
-      "current_gain_percent": 14.19,
+      "cmp": "202.50",
+      "current_gain_percent": 12.5,
       "web_url": "https://www.ipoguru.in/ipo/a-j-packaging-sme-ipo"
     },
     {
@@ -2040,8 +2040,8 @@
       "subscription_total": "1.85",
       "listing_price": "99.9",
       "listing_gain_percent": 0.91,
-      "cmp": "75.15",
-      "current_gain_percent": -24.09,
+      "cmp": "73.05",
+      "current_gain_percent": -26.21,
       "web_url": "https://www.ipoguru.in/ipo/airpro-technology-india-sme-ipo"
     },
     {
@@ -2080,8 +2080,8 @@
       "subscription_total": "3.08",
       "listing_price": "192",
       "listing_gain_percent": 0.52,
-      "cmp": "145.03",
-      "current_gain_percent": -24.07,
+      "cmp": "140.53",
+      "current_gain_percent": -26.42,
       "web_url": "https://www.ipoguru.in/ipo/foodlink-fb-holdings-india-ipo"
     },
     {
@@ -2120,8 +2120,8 @@
       "subscription_total": "1.69",
       "listing_price": "141",
       "listing_gain_percent": -0.7,
-      "cmp": "47.80",
-      "current_gain_percent": -66.34,
+      "cmp": "50.15",
+      "current_gain_percent": -64.68,
       "web_url": "https://www.ipoguru.in/ipo/shree-siddhivinayak-greentech-industries-sme-ipo"
     },
     {
@@ -2160,8 +2160,8 @@
       "subscription_total": "1.52",
       "listing_price": "134",
       "listing_gain_percent": -1.47,
-      "cmp": "126.24",
-      "current_gain_percent": -7.18,
+      "cmp": "128.35",
+      "current_gain_percent": -5.63,
       "web_url": "https://www.ipoguru.in/ipo/mahanadi-coalfields-ipo"
     },
     {
@@ -2200,8 +2200,8 @@
       "subscription_total": "150.48",
       "listing_price": "243",
       "listing_gain_percent": -0.82,
-      "cmp": "214.60",
-      "current_gain_percent": -12.41,
+      "cmp": "221.60",
+      "current_gain_percent": -9.55,
       "web_url": "https://www.ipoguru.in/ipo/watrana-rentals-sme-ipo"
     },
     {
@@ -2240,8 +2240,8 @@
       "subscription_total": "17.07",
       "listing_price": "278",
       "listing_gain_percent": 2.21,
-      "cmp": "195.38",
-      "current_gain_percent": -28.17,
+      "cmp": "192.92",
+      "current_gain_percent": -29.07,
       "web_url": "https://www.ipoguru.in/ipo/crystal-crop-protection-ipo"
     },
     {
@@ -2280,8 +2280,8 @@
       "subscription_total": "1.90",
       "listing_price": "94",
       "listing_gain_percent": 0,
-      "cmp": "54.95",
-      "current_gain_percent": -41.54,
+      "cmp": "57.45",
+      "current_gain_percent": -38.88,
       "web_url": "https://www.ipoguru.in/ipo/vedant-poly-fabs-sme-ipo"
     },
     {
@@ -2320,8 +2320,8 @@
       "subscription_total": "23.82",
       "listing_price": "238.5",
       "listing_gain_percent": 19.25,
-      "cmp": "259.00",
-      "current_gain_percent": 29.5,
+      "cmp": "266.00",
+      "current_gain_percent": 33,
       "web_url": "https://www.ipoguru.in/ipo/johnsoncab-electricals-sme-ipo"
     },
     {
@@ -2360,8 +2360,8 @@
       "subscription_total": "248.58",
       "listing_price": "160",
       "listing_gain_percent": 33.33,
-      "cmp": "134.00",
-      "current_gain_percent": 11.67,
+      "cmp": "140.05",
+      "current_gain_percent": 16.71,
       "web_url": "https://www.ipoguru.in/ipo/hgs-india-sme-ipo"
     },
     {
@@ -2400,8 +2400,8 @@
       "subscription_total": "536.80",
       "listing_price": "300.2",
       "listing_gain_percent": 90,
-      "cmp": "302.80",
-      "current_gain_percent": 91.65,
+      "cmp": "300.00",
+      "current_gain_percent": 89.87,
       "web_url": "https://www.ipoguru.in/ipo/maxwell-engineering-solutions-sme-ipo"
     },
     {
@@ -2440,8 +2440,8 @@
       "subscription_total": "4.20",
       "listing_price": "106",
       "listing_gain_percent": 0.95,
-      "cmp": "105.00",
-      "current_gain_percent": 0,
+      "cmp": "106.00",
+      "current_gain_percent": 0.95,
       "web_url": "https://www.ipoguru.in/ipo/vectras-enprocon-sme-ipo"
     },
     {
@@ -2480,8 +2480,8 @@
       "subscription_total": "60.77",
       "listing_price": "91",
       "listing_gain_percent": 10.98,
-      "cmp": "78.78",
-      "current_gain_percent": -3.93,
+      "cmp": "80.17",
+      "current_gain_percent": -2.23,
       "web_url": "https://www.ipoguru.in/ipo/bombay-coated-and-special-steels-ipo"
     },
     {
@@ -2520,8 +2520,8 @@
       "subscription_total": "12.79",
       "listing_price": "52.8",
       "listing_gain_percent": -20,
-      "cmp": "22.48",
-      "current_gain_percent": -65.94,
+      "cmp": "23.60",
+      "current_gain_percent": -64.24,
       "web_url": "https://www.ipoguru.in/ipo/antala-industries-sme-ipo"
     },
     {
@@ -2560,8 +2560,8 @@
       "subscription_total": "5.09",
       "listing_price": "171",
       "listing_gain_percent": 5.56,
-      "cmp": "196.90",
-      "current_gain_percent": 21.54,
+      "cmp": "206.83",
+      "current_gain_percent": 27.67,
       "web_url": "https://www.ipoguru.in/ipo/mksons-fine-jewels-ipo"
     },
     {
@@ -2600,8 +2600,8 @@
       "subscription_total": "1.12",
       "listing_price": "203",
       "listing_gain_percent": 0,
-      "cmp": "40.79",
-      "current_gain_percent": -79.91,
+      "cmp": "40.36",
+      "current_gain_percent": -80.12,
       "web_url": "https://www.ipoguru.in/ipo/ajwa-projects-sme-ipo"
     },
     {
@@ -2640,8 +2640,8 @@
       "subscription_total": "25.80",
       "listing_price": "90",
       "listing_gain_percent": 12.5,
-      "cmp": "104.90",
-      "current_gain_percent": 31.13,
+      "cmp": "107.15",
+      "current_gain_percent": 33.94,
       "web_url": "https://www.ipoguru.in/ipo/carver-roboweld-sme-ipo"
     },
     {
@@ -2680,8 +2680,8 @@
       "subscription_total": "9.47",
       "listing_price": "355.1",
       "listing_gain_percent": 7.61,
-      "cmp": "431.35",
-      "current_gain_percent": 30.71,
+      "cmp": "434.65",
+      "current_gain_percent": 31.71,
       "web_url": "https://www.ipoguru.in/ipo/sfc-environmental-technologies-ipo"
     },
     {
@@ -2720,8 +2720,8 @@
       "subscription_total": "241.22",
       "listing_price": "248",
       "listing_gain_percent": 65.33,
-      "cmp": "220.95",
-      "current_gain_percent": 47.3,
+      "cmp": "224.85",
+      "current_gain_percent": 49.9,
       "web_url": "https://www.ipoguru.in/ipo/bls-polymers-ipo"
     },
     {
@@ -2760,8 +2760,8 @@
       "subscription_total": "1.17",
       "listing_price": "204",
       "listing_gain_percent": 0,
-      "cmp": "207.60",
-      "current_gain_percent": 1.76,
+      "cmp": "215.00",
+      "current_gain_percent": 5.39,
       "web_url": "https://www.ipoguru.in/ipo/wiscon-industries-sme-ipo"
     },
     {
@@ -2800,8 +2800,8 @@
       "subscription_total": "5.25",
       "listing_price": "1675.5",
       "listing_gain_percent": 0.63,
-      "cmp": "1903.10",
-      "current_gain_percent": 14.3,
+      "cmp": "1931.70",
+      "current_gain_percent": 16.02,
       "web_url": "https://www.ipoguru.in/ipo/eaaa-india-alternatives-ipo"
     },
     {
@@ -2840,8 +2840,8 @@
       "subscription_total": "5.44",
       "listing_price": "74.4",
       "listing_gain_percent": -20,
-      "cmp": "66.23",
-      "current_gain_percent": -28.78,
+      "cmp": "67.00",
+      "current_gain_percent": -27.96,
       "web_url": "https://www.ipoguru.in/ipo/core4-engineers-sme-ipo"
     },
     {
@@ -2880,8 +2880,8 @@
       "subscription_total": "22.19",
       "listing_price": "1358",
       "listing_gain_percent": 21.36,
-      "cmp": "1358.10",
-      "current_gain_percent": 21.37,
+      "cmp": "1359.50",
+      "current_gain_percent": 21.49,
       "web_url": "https://www.ipoguru.in/ipo/jio-platforms-ipo"
     },
     {
@@ -2920,8 +2920,8 @@
       "subscription_total": "2.23",
       "listing_price": "720",
       "listing_gain_percent": 3.9,
-      "cmp": "873.15",
-      "current_gain_percent": 26,
+      "cmp": "887.25",
+      "current_gain_percent": 28.03,
       "web_url": "https://www.ipoguru.in/ipo/paras-healthcare-ipo"
     },
     {
@@ -2960,8 +2960,8 @@
       "subscription_total": "3.06",
       "listing_price": "159.25",
       "listing_gain_percent": 5.46,
-      "cmp": "234.54",
-      "current_gain_percent": 55.32,
+      "cmp": "245.22",
+      "current_gain_percent": 62.4,
       "web_url": "https://www.ipoguru.in/ipo/zetwerk-manufacturing-business-ipo"
     },
     {
@@ -3000,8 +3000,8 @@
       "subscription_total": "14.2",
       "listing_price": "371.15",
       "listing_gain_percent": 7.89,
-      "cmp": "638.85",
-      "current_gain_percent": 85.71,
+      "cmp": "645.20",
+      "current_gain_percent": 87.56,
       "web_url": "https://www.ipoguru.in/ipo/sahajanand-medical-technologies-ipo"
     },
     {
@@ -3040,8 +3040,8 @@
       "subscription_total": "46.06",
       "listing_price": "586",
       "listing_gain_percent": 0,
-      "cmp": "712.00",
-      "current_gain_percent": 21.5,
+      "cmp": "727.30",
+      "current_gain_percent": 24.11,
       "web_url": "https://www.ipoguru.in/ipo/bonfiglioli-transmissions-ipo"
     },
     {
@@ -3080,8 +3080,8 @@
       "subscription_total": "135.9",
       "listing_price": "1160",
       "listing_gain_percent": 65.71,
-      "cmp": "1680.80",
-      "current_gain_percent": 140.11,
+      "cmp": "1756.50",
+      "current_gain_percent": 150.93,
       "web_url": "https://www.ipoguru.in/ipo/tonbo-imaging-india-ipo"
     },
     {
@@ -3120,8 +3120,8 @@
       "subscription_total": "58.54",
       "listing_price": "179",
       "listing_gain_percent": 0,
-      "cmp": "158.90",
-      "current_gain_percent": -11.23,
+      "cmp": "161.25",
+      "current_gain_percent": -9.92,
       "web_url": "https://www.ipoguru.in/ipo/shellz-india-sme-ipo"
     },
     {
@@ -3160,8 +3160,8 @@
       "subscription_total": "4.45",
       "listing_price": "305",
       "listing_gain_percent": 5.54,
-      "cmp": "267.95",
-      "current_gain_percent": -7.28,
+      "cmp": "287.65",
+      "current_gain_percent": -0.47,
       "web_url": "https://www.ipoguru.in/ipo/fusion-cx-ipo"
     },
     {
@@ -3200,8 +3200,8 @@
       "subscription_total": "7.11",
       "listing_price": "112",
       "listing_gain_percent": 0,
-      "cmp": "86.00",
-      "current_gain_percent": -23.21,
+      "cmp": "88.95",
+      "current_gain_percent": -20.58,
       "web_url": "https://www.ipoguru.in/ipo/ravita-engineering-services-sme-ipo"
     },
     {
@@ -3240,8 +3240,8 @@
       "subscription_total": "131.70",
       "listing_price": "335",
       "listing_gain_percent": 23.62,
-      "cmp": "315.90",
-      "current_gain_percent": 16.57,
+      "cmp": "323.70",
+      "current_gain_percent": 19.45,
       "web_url": "https://www.ipoguru.in/ipo/hd-fire-protect-ipo"
     },
     {
@@ -3280,8 +3280,8 @@
       "subscription_total": "3.23",
       "listing_price": "52.9",
       "listing_gain_percent": -2.04,
-      "cmp": "51.00",
-      "current_gain_percent": -5.56,
+      "cmp": "50.00",
+      "current_gain_percent": -7.41,
       "web_url": "https://www.ipoguru.in/ipo/vaibhav-vyapaar-sme-ipo"
     },
     {
